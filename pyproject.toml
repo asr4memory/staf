@@ -1,0 +1,31 @@
+[project]
+name = "staf"
+version = "0.1.0"
+description = "Speech transcript annotation format"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Marc Altmann", email = "m.altmann@fu-berlin.de" },
+    { name = "Tobias Kilgus", email = "tobias.kilgus@fu-berlin.de" },
+    { name = "Peter Kompiel", email = "peter.kompiel@fu-berlin.de" },
+]
+requires-python = ">=3.13"
+dependencies = [
+    "jinja2>=3.1.6",
+    "pydantic>=2.14.4",
+]
+
+[project.optional-dependencies]
+pdf = [
+    "weasyprint>=70.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
