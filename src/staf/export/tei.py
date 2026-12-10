@@ -89,7 +89,7 @@ def _add_segment_body(text: ET.Element, transcript: Transcript) -> None:
             start=f'#{point_ids[segment.start]}',
             end=f'#{point_ids[segment.end]}',
         )
-        # The mmt id is kept, so a TEI file can be traced back to the transcript.
+        # The staf id is kept, so a TEI file can be traced back to the transcript.
         utterance.set(XML_ID, segment.id)
         if segment.speakerId is not None:
             utterance.set('who', f'#{segment.speakerId}')
@@ -191,7 +191,7 @@ def _add_annotation_block(
         start=f'#{point_ids[segment.start]}',
         end=f'#{point_ids[segment.end]}',
     )
-    # The mmt id is kept, so a TEI file can be traced back to the transcript.
+    # The staf id is kept, so a TEI file can be traced back to the transcript.
     annotation_block.set(XML_ID, segment.id)
     if segment.speakerId is not None:
         annotation_block.set('who', f'#{segment.speakerId}')

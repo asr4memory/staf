@@ -20,9 +20,9 @@ from staf.format.normalize import normalize_content
 
 @pytest.fixture
 def export_content():
-    """The stored mmt-transcript document, as a dict."""
+    """The stored staf document, as a dict."""
     return {
-        'format': 'mmt-transcript',
+        'format': 'staf',
         'version': 1,
         'language': 'de',
         'speakers': [

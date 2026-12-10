@@ -1,6 +1,6 @@
 from uuid import uuid4
 
-from .schema import Transcript, parse_mmt_content
+from .schema import Transcript, parse_staf_content
 
 # Single source of truth for speaker colours (currently mirrored in the Vue
 # store's SPEAKER_COLORS). Once content is born enriched, the frontend should
@@ -13,25 +13,25 @@ def _new_id(prefix: str) -> str:
 
 
 def normalize_content(content: dict) -> Transcript:
-    """Bring stored content up to the current mmt-transcript version.
+    """Bring stored content up to the current staf version.
 
-    Version-aware and idempotent: content that is already mmt-transcript is
+    Version-aware and idempotent: content that is already staf is
     re-validated and returned unchanged (ids are preserved); legacy Whisper
     input (no format/version) is upgraded. Assumes Whisper input has already
     passed validate_whisper_input().
 
     Args:
         content: Either lenient Whisper/whisperX output (a dict with a
-            ``segments`` list) or an already-normalized mmt-transcript dict.
+            ``segments`` list) or an already-normalized staf dict.
 
     Returns:
         A validated ``Transcript`` model. Persist it as JSON with
         ``.model_dump()``.
     """
-    if content.get('format') == 'mmt-transcript':
-        return parse_mmt_content(content)
+    if content.get('format') == 'staf':
+        return parse_staf_content(content)
 
-    return _whisper_to_mmt(content)
+    return _whisper_to_staf(content)
 
 
 def speaker_turn_batches(content: dict) -> list[list[dict]]:
@@ -85,13 +85,13 @@ def apply_mention_spans(
 def _optional_string(value) -> str | None:
     """Read an optional top-level string of the whisper input. Anything that is
     not a string is treated as unknown, and so is a value that is empty once
-    stripped: the mmt format records an unknown value as None only."""
+    stripped: the staf format records an unknown value as None only."""
     if not isinstance(value, str):
         return None
     return value.strip() or None
 
 
-def _whisper_to_mmt(whisper: dict) -> Transcript:
+def _whisper_to_staf(whisper: dict) -> Transcript:
     # Distinct, non-empty speaker names from segments and words, sorted so the
     # colour assignment is stable (mirrors the frontend get_all_speakers).
     names = sorted(
@@ -155,7 +155,7 @@ def _whisper_to_mmt(whisper: dict) -> Transcript:
     model = _optional_string(whisper.get('model'))
 
     result = {
-        'format': 'mmt-transcript',
+        'format': 'staf',
         'version': 1,
         'language': language,
         'model': model,
@@ -165,4 +165,4 @@ def _whisper_to_mmt(whisper: dict) -> Transcript:
         'segments': segments,
     }
     # The oracle: the transform is correct iff its output conforms.
-    return parse_mmt_content(result)
+    return parse_staf_content(result)

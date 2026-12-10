@@ -3,7 +3,7 @@ import zipfile
 
 from staf.export import export_to_ods
 from tests.export.ods_cells import ods_rows
-from staf.format.schema import parse_mmt_content
+from staf.format.schema import parse_staf_content
 
 
 def package(transcript):
@@ -63,7 +63,7 @@ def test_times_beyond_an_hour_keep_their_hours(export_content):
     segment['start'], segment['end'] = 3725.5, 90061.25
     segment['words'][0]['start'], segment['words'][0]['end'] = 3725.5, 3726.0
     segment['words'][1]['start'], segment['words'][1]['end'] = 3726.1, 90061.25
-    transcript = parse_mmt_content(export_content)
+    transcript = parse_staf_content(export_content)
 
     last_row = rows(transcript)[-1]
 
@@ -72,6 +72,6 @@ def test_times_beyond_an_hour_keep_their_hours(export_content):
 
 def test_markup_characters_in_the_text_are_kept(export_content):
     export_content['segments'][2]['words'][0]['word'] = '<Er> & "sie",'
-    transcript = parse_mmt_content(export_content)
+    transcript = parse_staf_content(export_content)
 
     assert rows(transcript)[-1][4] == ('string', '<Er> & "sie", schön.')

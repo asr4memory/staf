@@ -1,6 +1,6 @@
 from .csv_export import export_to_csv
 from .entities import export_to_entities
-from .mmt import export_to_mmt
+from .staf import export_to_staf
 from .ods import export_to_ods
 from .ohd import export_to_ohd, export_to_ohd_ods
 from .pdf import export_to_pdf
@@ -12,7 +12,7 @@ from .whisperx import export_to_whisperx
 __all__ = [
     'export_to_csv',
     'export_to_entities',
-    'export_to_mmt',
+    'export_to_staf',
     'export_to_ods',
     'export_to_ohd',
     'export_to_ohd_ods',

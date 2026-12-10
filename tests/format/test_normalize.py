@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from staf.format.normalize import normalize_content
-from staf.format.schema import parse_mmt_content
+from staf.format.schema import parse_staf_content
 
 
 def whisper_input():
@@ -35,14 +35,14 @@ def whisper_input():
 
 def test_adds_format_and_version():
     result = normalize_content(whisper_input())
-    assert result.format == 'mmt-transcript'
+    assert result.format == 'staf'
     assert result.version == 1
 
 
 def test_returns_validated_transcript():
     # normalize_content returns a Transcript that re-dumps to conforming content.
     result = normalize_content(whisper_input())
-    parse_mmt_content(result.model_dump())
+    parse_staf_content(result.model_dump())
 
 
 def test_mints_unique_prefixed_ids():
@@ -94,7 +94,7 @@ def test_initializes_redaction_fields_to_none():
         assert word.redactionId is None
 
 
-def test_rejects_mmt_content_without_redactions():
+def test_rejects_staf_content_without_redactions():
     # normalize_content re-validates content that already carries the format
     # rather than repairing it, so a document stored before the field existed
     # is reported as invalid.

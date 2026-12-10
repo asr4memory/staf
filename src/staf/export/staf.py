@@ -1,10 +1,10 @@
-"""Export the stored mmt-transcript document, unredacted."""
+"""Export the stored staf document, unredacted."""
 
 import json
 
 from staf.format.schema import Transcript
 
 
-def export_to_mmt(transcript: Transcript) -> bytes:
+def export_to_staf(transcript: Transcript) -> bytes:
     document = transcript.model_dump()
     return json.dumps(document, ensure_ascii=False, indent=2).encode('utf-8')

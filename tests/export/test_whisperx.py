@@ -99,7 +99,7 @@ def test_language_key_is_omitted_when_unknown(export_transcript):
     assert 'language' not in exported(export_transcript)
 
 
-def test_mmt_identifiers_are_not_exported(export_transcript):
+def test_staf_identifiers_are_not_exported(export_transcript):
     raw = export_to_whisperx(export_transcript).decode('utf-8')
     result = exported(export_transcript)
 
