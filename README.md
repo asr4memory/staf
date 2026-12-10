@@ -1,1 +1,46 @@
-# Speech transcript annotation format
+# staf
+
+staf (Speech Transcript Annotation Format) is a JSON format for speech
+transcripts with word-level timestamps, speakers, named entities and
+redactions. This package contains the format's schema and exporters to common
+transcript and document formats.
+
+## Installation
+
+```sh
+pip install staf
+```
+
+The PDF export requires WeasyPrint, which is an optional dependency:
+
+```sh
+pip install staf[pdf]
+```
+
+## Usage
+
+`parse_staf_content` validates a staf document and returns a `Transcript`.
+Each exporter in `staf.export` takes a `Transcript` and returns the file
+content as bytes:
+
+```python
+import json
+
+from staf.export import export_to_srt
+from staf.format.schema import parse_staf_content
+
+with open('interview.json') as file:
+    transcript = parse_staf_content(json.load(file))
+
+with open('interview.srt', 'wb') as file:
+    file.write(export_to_srt(transcript))
+```
+
+The exporters write CSV, ODS, PDF, SRT, TEI, WebVTT, WhisperX JSON and staf.
+`staf.format.normalize.normalize_content` converts Whisper or WhisperX output
+to a `Transcript`.
+
+## Licence
+
+staf is licensed under the GNU Affero General Public License, version 3 or
+later. The bundled Noto fonts are licensed under the SIL Open Font License.
