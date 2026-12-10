@@ -1,2 +1,1 @@
-def hello() -> str:
-    return "Hello from staf!"
+"""The staf transcript format and its exports."""

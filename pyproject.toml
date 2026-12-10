@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Speech transcript annotation format"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "src/staf/export/fonts/OFL.txt"]
 authors = [
     { name = "Marc Altmann", email = "m.altmann@fu-berlin.de" },
     { name = "Tobias Kilgus", email = "tobias.kilgus@fu-berlin.de" },
