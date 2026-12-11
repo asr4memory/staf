@@ -4,7 +4,6 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from staf.export import export_to_tei
-from staf.export.tei import TeiLayout
 from staf.format.schema import parse_staf_content
 
 TEI = '{http://www.tei-c.org/ns/1.0}'
@@ -14,7 +13,7 @@ XML_LANG = '{http://www.w3.org/XML/1998/namespace}lang'
 
 def exported(transcript, **overrides):
     arguments = {
-        'layout': TeiLayout.SEGMENTS,
+        'layout': 'segments',
         'title': 'Interview mit Alice',
         'media_filename': 'interview.wav',
         'media_type': 'audio/wav',
@@ -174,7 +173,7 @@ def test_the_tei_namespace_is_the_default_after_another_is_registered(
 
 
 def words_root(transcript):
-    return parsed(transcript, layout=TeiLayout.WORDS)
+    return parsed(transcript, layout='words')
 
 
 def times(root):
@@ -312,3 +311,8 @@ def test_a_pause_between_segments_is_in_the_body_between_the_blocks(
             'annotationBlock',
         ]
         assert body.find(f'{TEI}pause').get('dur') == expected
+
+
+def test_an_unknown_layout_is_rejected(export_transcript):
+    with pytest.raises(ValueError):
+        exported(export_transcript, layout='paragraphs')

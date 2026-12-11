@@ -1,4 +1,6 @@
-from staf.export.document import Layout, Span, build_document
+import pytest
+
+from staf.export.document import Span, build_document
 from staf.format.normalize import normalize_content
 
 
@@ -12,7 +14,7 @@ def texts(document):
 
 def test_the_document_carries_the_title_and_the_language(export_transcript):
     document = build_document(
-        export_transcript, title='Interview', layout=Layout.SEGMENTS
+        export_transcript, title='Interview', layout='segments'
     )
 
     assert document.title == 'Interview'
@@ -22,7 +24,7 @@ def test_the_document_carries_the_title_and_the_language(export_transcript):
 def test_segments_have_a_speaker_line_at_each_change_and_a_time_line(
     export_transcript,
 ):
-    document = build_document(export_transcript, title='T', layout=Layout.SEGMENTS)
+    document = build_document(export_transcript, title='T', layout='segments')
 
     assert texts(document) == [
         ['Alice:', '[00:00:00.000 --> 00:00:04.200]', 'Hi, wie geht es dir?'],
@@ -37,7 +39,7 @@ def test_segments_of_the_same_speaker_have_one_speaker_line(export_content):
         word['speakerId'] = 's1'
     transcript = normalize_content(export_content)
 
-    document = build_document(transcript, title='T', layout=Layout.SEGMENTS)
+    document = build_document(transcript, title='T', layout='segments')
 
     assert [block[0] for block in texts(document)] == [
         'Alice:',
@@ -47,8 +49,8 @@ def test_segments_of_the_same_speaker_have_one_speaker_line(export_content):
 
 
 def test_the_speaker_is_bold_and_the_time_italic(export_transcript):
-    segments = build_document(export_transcript, title='T', layout=Layout.SEGMENTS)
-    turns = build_document(export_transcript, title='T', layout=Layout.TURNS)
+    segments = build_document(export_transcript, title='T', layout='segments')
+    turns = build_document(export_transcript, title='T', layout='turns')
 
     assert segments.blocks[0][0] == [Span('Alice:', 'bold')]
     assert segments.blocks[0][1] == [Span('[00:00:00.000 --> 00:00:04.200]', 'italic')]
@@ -62,7 +64,7 @@ def test_the_speaker_is_bold_and_the_time_italic(export_transcript):
 def test_turns_have_a_speaker_line_with_the_start_and_one_paragraph(
     export_transcript,
 ):
-    document = build_document(export_transcript, title='T', layout=Layout.TURNS)
+    document = build_document(export_transcript, title='T', layout='turns')
 
     assert texts(document) == [
         ['Alice: [00:00:00]', 'Hi, wie geht es dir?'],
@@ -72,8 +74,13 @@ def test_turns_have_a_speaker_line_with_the_start_and_one_paragraph(
 
 
 def test_text_only_is_one_block_with_one_paragraph_per_segment(export_transcript):
-    document = build_document(export_transcript, title='T', layout=Layout.TEXT)
+    document = build_document(export_transcript, title='T', layout='text')
 
     assert texts(document) == [
         ['Hi, wie geht es dir?', 'Ich wohne [redacted]', 'Aha, schön.'],
     ]
+
+
+def test_an_unknown_layout_is_rejected(export_transcript):
+    with pytest.raises(ValueError):
+        build_document(export_transcript, title='T', layout='paragraphs')

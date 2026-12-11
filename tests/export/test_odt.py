@@ -2,7 +2,7 @@ import io
 import xml.etree.ElementTree as ET
 import zipfile
 
-from staf.export.document import Layout, build_document
+from staf.export.document import build_document
 from staf.export.opendocument import text_document
 from staf.format.schema import parse_staf_content
 
@@ -13,7 +13,7 @@ FO = '{urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0}'
 DC = '{http://purl.org/dc/elements/1.1/}'
 
 
-def package(transcript, layout=Layout.SEGMENTS):
+def package(transcript, layout='segments'):
     document = build_document(transcript, title='Interview', layout=layout)
     return zipfile.ZipFile(io.BytesIO(text_document(document)))
 
@@ -51,7 +51,7 @@ def test_the_package_is_an_opendocument_text(export_transcript):
 
 
 def test_segments_are_the_title_and_the_styled_paragraphs(export_transcript):
-    assert paragraphs(export_transcript, Layout.SEGMENTS) == [
+    assert paragraphs(export_transcript, 'segments') == [
         [(None, 'Interview')],
         [('bold', 'Alice:')],
         [('italic', '[00:00:00.000 --> 00:00:04.200]')],
@@ -66,7 +66,7 @@ def test_segments_are_the_title_and_the_styled_paragraphs(export_transcript):
 
 
 def test_the_turn_speaker_line_holds_name_and_start(export_transcript):
-    assert paragraphs(export_transcript, Layout.TURNS)[1] == [
+    assert paragraphs(export_transcript, 'turns')[1] == [
         ('bold', 'Alice:'),
         (None, ' '),
         ('italic', '[00:00:00]'),
@@ -84,4 +84,4 @@ def test_markup_characters_in_the_text_are_kept(export_content):
     export_content['segments'][2]['words'][0]['word'] = '<Er> & "sie",'
     transcript = parse_staf_content(export_content)
 
-    assert paragraphs(transcript, Layout.TEXT)[-1] == [(None, '<Er> & "sie", schön.')]
+    assert paragraphs(transcript, 'text')[-1] == [(None, '<Er> & "sie", schön.')]

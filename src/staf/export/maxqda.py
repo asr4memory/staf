@@ -6,7 +6,7 @@ are always written into the text as [Pause 2,3 s] markers.
 """
 
 from decimal import ROUND_HALF_UP, Decimal
-from enum import StrEnum
+from typing import Literal
 
 from staf.export.pauses import segment_texts
 from staf.export.speakers import speaker_labels_by_id
@@ -17,13 +17,11 @@ from staf.format.schema import Transcript
 NO_SPEAKER = '[no speaker]'
 
 
-class MaxqdaLayout(StrEnum):
-    SEGMENTS = 'segments'
-    TURNS = 'turns'
-    SEGMENTS_WITHOUT_SPEAKERS = 'segments-without-speakers'
-
-
-def export_to_maxqda(transcript: Transcript, *, layout: MaxqdaLayout) -> bytes:
+def export_to_maxqda(
+    transcript: Transcript,
+    *,
+    layout: Literal['segments', 'turns', 'segments-without-speakers'],
+) -> bytes:
     speaker_labels = speaker_labels_by_id(transcript)
     texts = segment_texts(transcript, pause_marker=_pause_marker)
 
@@ -31,7 +29,7 @@ def export_to_maxqda(transcript: Transcript, *, layout: MaxqdaLayout) -> bytes:
         name = NO_SPEAKER if speaker_id is None else speaker_labels[speaker_id]
         return f'{name}:'
 
-    if layout is MaxqdaLayout.TURNS:
+    if layout == 'turns':
         lines = [
             [
                 hmmsst(turn.start),
@@ -40,16 +38,18 @@ def export_to_maxqda(transcript: Transcript, *, layout: MaxqdaLayout) -> bytes:
             ]
             for turn in speaker_turns(transcript, texts=texts)
         ]
-    elif layout is MaxqdaLayout.SEGMENTS:
+    elif layout == 'segments':
         lines = [
             [hmmsst(segment.start), speaker(segment.speakerId), text]
             for segment, text in zip(transcript.segments, texts, strict=True)
         ]
-    else:
+    elif layout == 'segments-without-speakers':
         lines = [
             [hmmsst(segment.start), text]
             for segment, text in zip(transcript.segments, texts, strict=True)
         ]
+    else:
+        raise ValueError(f'unknown layout: {layout!r}')
 
     return ''.join('\t'.join(line) + '\n' for line in lines).encode('utf-8')
 

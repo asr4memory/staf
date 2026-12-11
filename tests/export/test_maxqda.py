@@ -1,6 +1,6 @@
 import pytest
 
-from staf.export.maxqda import MaxqdaLayout, export_to_maxqda
+from staf.export import export_to_maxqda
 from staf.format.schema import parse_staf_content
 
 
@@ -9,7 +9,7 @@ def exported(transcript, layout):
 
 
 def test_one_line_per_segment_with_speakers(export_transcript):
-    assert exported(export_transcript, MaxqdaLayout.SEGMENTS) == (
+    assert exported(export_transcript, 'segments') == (
         '0:00:00.0\tAlice:\tHi, wie geht es dir?\n'
         '0:00:04.2\ts2:\tIch wohne [redacted]\n'
         '0:00:08.5\t[no speaker]:\tAha, schön.\n'
@@ -17,7 +17,7 @@ def test_one_line_per_segment_with_speakers(export_transcript):
 
 
 def test_one_line_per_segment_without_speakers(export_transcript):
-    assert exported(export_transcript, MaxqdaLayout.SEGMENTS_WITHOUT_SPEAKERS) == (
+    assert exported(export_transcript, 'segments-without-speakers') == (
         '0:00:00.0\tHi, wie geht es dir?\n'
         '0:00:04.2\tIch wohne [redacted]\n'
         '0:00:08.5\tAha, schön.\n'
@@ -41,7 +41,7 @@ def test_one_line_per_speaker_turn(export_content):
     export_content['segments'][2]['words'][1].update(start=11.3, end=12.0)
     transcript = parse_staf_content(export_content)
 
-    assert exported(transcript, MaxqdaLayout.TURNS) == (
+    assert exported(transcript, 'turns') == (
         '0:00:00.0\tAlice:\tHi, wie geht es dir? [Pause 2,5 s] Ich wohne [redacted]\n'
         '0:00:10.5\t[no speaker]:\tAha, schön.\n'
     )
@@ -61,9 +61,14 @@ def test_a_pause_is_marked_in_seconds_with_one_decimal_place_at_its_position(
     words[4].update(start=next_start + 0.6, end=4.2)
     transcript = parse_staf_content(export_content)
 
-    first_line = exported(transcript, MaxqdaLayout.SEGMENTS).splitlines()[0]
+    first_line = exported(transcript, 'segments').splitlines()[0]
 
     expected = (
         'Hi, wie geht es dir?' if marker is None else f'Hi, wie {marker} geht es dir?'
     )
     assert first_line == f'0:00:00.0\tAlice:\t{expected}'
+
+
+def test_an_unknown_layout_is_rejected(export_transcript):
+    with pytest.raises(ValueError):
+        exported(export_transcript, 'paragraphs')

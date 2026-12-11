@@ -4,7 +4,6 @@ import zlib
 import pytest
 
 from staf.export import export_to_pdf
-from staf.export.document import Layout
 from staf.export.pdf import render_pdf_html
 from staf.format.schema import parse_staf_content
 
@@ -12,7 +11,7 @@ ARGUMENTS = {
     'title': 'Interview mit Alice',
     'metadata': [('Project', 'Oral History'), ('Filename', 'interview.wav')],
     'metadata_language': 'en',
-    'layout': Layout.TURNS,
+    'layout': 'turns',
 }
 
 
@@ -71,7 +70,7 @@ def test_a_turn_without_a_speaker_is_labelled_as_such(html):
 
 def test_the_segment_layout_shows_each_time_range(export_transcript):
     html = render_pdf_html(
-        export_transcript, **{**ARGUMENTS, 'layout': Layout.SEGMENTS}
+        export_transcript, **{**ARGUMENTS, 'layout': 'segments'}
     )
 
     assert '<em>[00:00:04.200 --&gt; 00:00:07.900]</em>' in html

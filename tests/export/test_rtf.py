@@ -1,4 +1,4 @@
-from staf.export.document import Document, Layout, Span, build_document
+from staf.export.document import Document, Span, build_document
 from staf.export.rtf import export_to_rtf
 
 
@@ -8,7 +8,7 @@ def exported(document):
 
 def test_the_file_is_an_rtf_group_with_the_title(export_transcript):
     text = exported(
-        build_document(export_transcript, title='Interview', layout=Layout.TURNS)
+        build_document(export_transcript, title='Interview', layout='turns')
     )
 
     assert text.startswith('{\\rtf1\\ansi')
@@ -17,7 +17,7 @@ def test_the_file_is_an_rtf_group_with_the_title(export_transcript):
 
 
 def test_bold_and_italic_spans_are_groups(export_transcript):
-    text = exported(build_document(export_transcript, title='T', layout=Layout.TURNS))
+    text = exported(build_document(export_transcript, title='T', layout='turns'))
 
     assert '{\\b Alice:} {\\i [00:00:00]}\\par}' in text
 

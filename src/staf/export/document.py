@@ -6,7 +6,6 @@ format writers only decide how a block, a paragraph and a style look.
 """
 
 from dataclasses import dataclass
-from enum import StrEnum
 from typing import Literal
 
 from staf.export.speakers import speaker_labels_by_id
@@ -18,10 +17,7 @@ from staf.format.schema import Transcript
 NO_SPEAKER = '[no speaker]'
 
 
-class Layout(StrEnum):
-    SEGMENTS = 'segments'
-    TURNS = 'turns'
-    TEXT = 'text'
+Layout = Literal['segments', 'turns', 'text']
 
 
 @dataclass(frozen=True)
@@ -42,11 +38,11 @@ class Document:
 
 
 def build_document(transcript: Transcript, *, title: str, layout: Layout) -> Document:
-    if layout is Layout.SEGMENTS:
+    if layout == 'segments':
         blocks = _segment_blocks(transcript)
-    elif layout is Layout.TURNS:
+    elif layout == 'turns':
         blocks = _turn_blocks(transcript)
-    else:
+    elif layout == 'text':
         # One block, so the paragraphs follow each other without gaps.
         blocks = [
             [
@@ -54,6 +50,8 @@ def build_document(transcript: Transcript, *, title: str, layout: Layout) -> Doc
                 for segment in transcript.segments
             ]
         ]
+    else:
+        raise ValueError(f'unknown layout: {layout!r}')
 
     return Document(title=title, language=transcript.language, blocks=blocks)
 

@@ -9,7 +9,7 @@ import datetime
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
-from enum import StrEnum
+from typing import Literal
 
 from staf.export.pauses import PAUSE_THRESHOLD
 from staf.export.speakers import speaker_labels_by_id
@@ -23,11 +23,6 @@ XML_LANG = '{http://www.w3.org/XML/1998/namespace}lang'
 TRAILING_PUNCTUATION = re.compile(r'(.*?)([.,;:!?…]+)')
 
 
-class TeiLayout(StrEnum):
-    SEGMENTS = 'segments'
-    WORDS = 'words'
-
-
 def export_to_tei(
     transcript: Transcript,
     *,
@@ -36,11 +31,14 @@ def export_to_tei(
     media_type: str,
     duration: int,
     export_date: datetime.date,
-    layout: TeiLayout,
+    layout: Literal['segments', 'words'],
 ) -> bytes:
     # The elements carry no namespace and the root declares it as the default.
     # ET.register_namespace is not used: its registry is process-wide, and
     # WeasyPrint registers its own namespace under the empty prefix.
+    if layout not in ('segments', 'words'):
+        raise ValueError(f'unknown layout: {layout!r}')
+
     root = ET.Element('TEI', xmlns=TEI_NAMESPACE)
     if transcript.language is not None:
         root.set(XML_LANG, transcript.language)
@@ -66,7 +64,7 @@ def export_to_tei(
         _add_speakers(profile_desc, transcript)
 
     text = ET.SubElement(root, 'text')
-    if layout is TeiLayout.WORDS:
+    if layout == 'words':
         _add_word_body(text, transcript)
     else:
         _add_segment_body(text, transcript)
