@@ -1,6 +1,8 @@
+"""Reading Whisper and WhisperX output with word timestamps."""
+
 from uuid import uuid4
 
-from .schema import Transcript, parse_staf_content
+from staf.format.schema import Transcript, parse_staf_content
 
 # Single source of truth for speaker colours (currently mirrored in the Vue
 # store's SPEAKER_COLORS). Once content is born enriched, the frontend should
@@ -12,74 +14,86 @@ def _new_id(prefix: str) -> str:
     return f'{prefix}_{uuid4().hex}'
 
 
-def normalize_content(content: dict) -> Transcript:
-    """Bring stored content up to the current staf version.
+_MESSAGES = {
+    'not-an-object': 'The transcript must be a JSON object.',
+    'no-segments': 'The transcript must contain a non-empty list of segments.',
+    'segment-not-an-object': 'Segment {segment} must be a JSON object.',
+    'segment-timestamps': (
+        'Segment {segment} must have numeric start and end timestamps.'
+    ),
+    'no-words': 'Segment {segment} must contain a non-empty list of words.',
+    'word-not-an-object': 'Word {word} in segment {segment} must be a JSON object.',
+    'word-text': 'Word {word} in segment {segment} must have text.',
+    'word-timestamps': (
+        'Word {word} in segment {segment} must have numeric start and end '
+        'timestamps. Word-timestamped Whisper/WhisperX output is required.'
+    ),
+    'word-start-after-end': (
+        'Word {word} in segment {segment} must not start after it ends.'
+    ),
+}
 
-    Version-aware and idempotent: content that is already staf is
-    re-validated and returned unchanged (ids are preserved); legacy Whisper
-    input (no format/version) is upgraded. Assumes Whisper input has already
-    passed validate_whisper_input().
 
-    Args:
-        content: Either lenient Whisper/whisperX output (a dict with a
-            ``segments`` list) or an already-normalized staf dict.
+class WhisperInputError(ValueError):
+    """Whisper input that cannot be read. ``code`` names the problem,
+    ``segment`` and ``word`` give its 1-based position where it has one."""
 
-    Returns:
-        A validated ``Transcript`` model. Persist it as JSON with
-        ``.model_dump()``.
+    def __init__(
+        self, code: str, *, segment: int | None = None, word: int | None = None
+    ):
+        self.code = code
+        self.segment = segment
+        self.word = word
+        super().__init__(_MESSAGES[code].format(segment=segment, word=word))
+
+
+def from_whisper(content) -> Transcript:
+    """Check Whisper or WhisperX output with word timestamps and convert it.
+
+    Only the structure the conversion depends on is checked; other keys are
+    ignored. Raises WhisperInputError for the first problem found.
     """
-    if content.get('format') == 'staf':
-        return parse_staf_content(content)
-
+    _check(content)
     return _whisper_to_staf(content)
 
 
-def speaker_turn_batches(content: dict) -> list[list[dict]]:
-    """Group segments into speaker turns: runs of consecutive segments with
-    equal ``speakerId``. ``None`` is a value like any other, so a
-    speakerless transcript is one single turn (the NER service windows long
-    batches internally). Returns each turn's word dicts in flattened order.
-    """
-    batches = []
-    previous_speaker = object()
-    for segment in content['segments']:
-        if segment['speakerId'] != previous_speaker:
-            previous_speaker = segment['speakerId']
-            batches.append([])
-        batches[-1].extend(segment['words'])
-    return batches
+def _check(content) -> None:
+    if not isinstance(content, dict):
+        raise WhisperInputError('not-an-object')
+
+    segments = content.get('segments')
+    if not isinstance(segments, list) or not segments:
+        raise WhisperInputError('no-segments')
+
+    for segment_number, segment in enumerate(segments, start=1):
+        if not isinstance(segment, dict):
+            raise WhisperInputError('segment-not-an-object', segment=segment_number)
+        if not _is_timestamp(segment.get('start')) or not _is_timestamp(
+            segment.get('end')
+        ):
+            raise WhisperInputError('segment-timestamps', segment=segment_number)
+
+        words = segment.get('words')
+        if not isinstance(words, list) or not words:
+            raise WhisperInputError('no-words', segment=segment_number)
+
+        for word_number, word in enumerate(words, start=1):
+            position = {'segment': segment_number, 'word': word_number}
+            if not isinstance(word, dict):
+                raise WhisperInputError('word-not-an-object', **position)
+            text = word.get('word')
+            if not isinstance(text, str) or not text.strip():
+                raise WhisperInputError('word-text', **position)
+            if not _is_timestamp(word.get('start')) or not _is_timestamp(
+                word.get('end')
+            ):
+                raise WhisperInputError('word-timestamps', **position)
+            if word['start'] > word['end']:
+                raise WhisperInputError('word-start-after-end', **position)
 
 
-def apply_mention_spans(
-    content: dict, results: list[list[dict]], batches: list[list[dict]]
-) -> dict:
-    """Materialise the NER service's word-index spans into mentions.
-
-    ``results`` is the ``/extract`` response and ``batches`` the exact
-    batch list the request was built from — the same word dicts by
-    reference, so request and merge cannot disagree on the mapping. Each
-    span is a half-open ``{start, end, label, score}`` over its batch's
-    word indices, with spans within a batch guaranteed non-overlapping by
-    the service. Each span becomes one entry in the transcript-level
-    ``mentions`` map, whose ``type`` is the span's ``label``, and the
-    covered words point at it via ``mentionId``
-    — a span crossing a segment boundary yields one cross-segment mention.
-    Pre-existing mentions and word links are replaced. Mutates and returns
-    ``content``.
-    """
-    for segment in content['segments']:
-        for word in segment['words']:
-            word['mentionId'] = None
-
-    mentions = {}
-    for words, spans in zip(batches, results, strict=True):
-        for span in spans:
-            mention_id = _new_id('men')
-            mentions[mention_id] = {'type': span['label'], 'score': span['score']}
-            for index in range(span['start'], span['end']):
-                words[index]['mentionId'] = mention_id
-    content['mentions'] = mentions
-    return content
+def _is_timestamp(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def _optional_string(value) -> str | None:

@@ -38,8 +38,8 @@ with open('interview.srt', 'wb') as file:
 
 The exporters write CSV, MAXQDA, ODS, ODT, PDF, RTF, SRT, TEI, TXT, WebVTT,
 WhisperX JSON and staf.
-`staf.format.normalize.normalize_content` converts Whisper or WhisperX output
-to a `Transcript`.
+`staf.format.whisper.from_whisper` checks Whisper or WhisperX output and
+converts it to a `Transcript`.
 
 ## Licence
 

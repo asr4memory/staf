@@ -1,6 +1,6 @@
 import pytest
 
-from staf.format.normalize import normalize_content
+from staf.format.schema import parse_staf_content
 
 # The shared export fixture, described in the mmt-py repository in
 # specs/2026-07-30-transcript-export.md under "Tests". Every fallback an
@@ -92,7 +92,7 @@ def export_content():
 @pytest.fixture
 def export_transcript(export_content):
     """The same document as a validated staf.format.schema.Transcript."""
-    return normalize_content(export_content)
+    return parse_staf_content(export_content)
 
 
 def _word(word_id, start, end, word, *, speaker=None, mention=None, redaction=None):
