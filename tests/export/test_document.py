@@ -13,9 +13,7 @@ def texts(document):
 
 
 def test_the_document_carries_the_title_and_the_language(export_transcript):
-    document = build_document(
-        export_transcript, title='Interview', layout='segments'
-    )
+    document = build_document(export_transcript, title='Interview', layout='segments')
 
     assert document.title == 'Interview'
     assert document.language == 'de'

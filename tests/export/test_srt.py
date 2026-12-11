@@ -10,7 +10,7 @@ def test_returns_utf8_bytes(export_transcript):
     result = export_to_srt(export_transcript)
 
     assert isinstance(result, bytes)
-    assert 'schön.'.encode('utf-8') in result
+    assert 'schön.'.encode() in result
 
 
 def test_the_file_is_one_numbered_block_per_segment(export_transcript):

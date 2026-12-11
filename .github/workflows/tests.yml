@@ -31,5 +31,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install the package
         run: uv sync --all-extras
+      - name: Check the linting and formatting
+        run: |
+          uv run ruff check src tests
+          uv run ruff format --check src tests
       - name: Run the tests
         run: uv run pytest

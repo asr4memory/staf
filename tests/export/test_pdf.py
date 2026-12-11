@@ -69,9 +69,7 @@ def test_a_turn_without_a_speaker_is_labelled_as_such(html):
 
 
 def test_the_segment_layout_shows_each_time_range(export_transcript):
-    html = render_pdf_html(
-        export_transcript, **{**ARGUMENTS, 'layout': 'segments'}
-    )
+    html = render_pdf_html(export_transcript, **{**ARGUMENTS, 'layout': 'segments'})
 
     assert '<em>[00:00:04.200 --&gt; 00:00:07.900]</em>' in html
 

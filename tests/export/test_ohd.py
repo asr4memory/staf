@@ -4,8 +4,8 @@ import io
 import pytest
 
 from staf.export import export_to_ohd, export_to_ohd_ods
-from tests.export.ods_cells import ods_rows
 from staf.format.schema import parse_staf_content
+from tests.export.ods_cells import ods_rows
 
 
 def rows(transcript, *, pause_markers):

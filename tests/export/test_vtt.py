@@ -22,7 +22,7 @@ def test_returns_utf8_bytes(export_transcript):
     result = export_to_vtt(export_transcript)
 
     assert isinstance(result, bytes)
-    assert 'schön.'.encode('utf-8') in result
+    assert 'schön.'.encode() in result
 
 
 def test_the_file_is_the_header_and_one_cue_per_segment(export_transcript):

@@ -2,8 +2,8 @@ import io
 import zipfile
 
 from staf.export import export_to_ods
-from tests.export.ods_cells import ods_rows
 from staf.format.schema import parse_staf_content
+from tests.export.ods_cells import ods_rows
 
 
 def package(transcript):

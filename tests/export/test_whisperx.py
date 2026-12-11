@@ -12,7 +12,7 @@ def test_returns_utf8_bytes(export_transcript):
 
     assert isinstance(result, bytes)
     # ensure_ascii=False, so an umlaut is a character and not an escape.
-    assert 'schön.'.encode('utf-8') in result
+    assert 'schön.'.encode() in result
 
 
 def test_segment_text_is_the_words_joined_with_one_space(export_transcript):

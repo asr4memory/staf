@@ -29,7 +29,7 @@ def test_the_file_is_utf8_without_a_byte_order_mark(export_transcript):
     result = export_to_csv(export_transcript)
 
     assert result.startswith(b'index')
-    assert 'schön.'.encode('utf-8') in result
+    assert 'schön.'.encode() in result
 
 
 def test_a_text_with_a_comma_and_a_quotation_mark_is_quoted(export_content):
