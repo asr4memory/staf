@@ -1,10 +1,8 @@
-from staf.export.document import build_document
-from staf.export.txt import export_to_txt
+from staf.export import export_to_txt
 
 
 def exported(transcript, layout):
-    document = build_document(transcript, title='Interview', layout=layout)
-    return export_to_txt(document)
+    return export_to_txt(transcript, title='Interview', layout=layout)
 
 
 def test_segments(export_transcript):

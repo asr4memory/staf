@@ -2,8 +2,7 @@ import io
 import xml.etree.ElementTree as ET
 import zipfile
 
-from staf.export.document import build_document
-from staf.export.opendocument import text_document
+from staf.export import export_to_odt
 from staf.format.schema import parse_staf_content
 
 OFFICE = '{urn:oasis:names:tc:opendocument:xmlns:office:1.0}'
@@ -14,8 +13,8 @@ DC = '{http://purl.org/dc/elements/1.1/}'
 
 
 def package(transcript, layout='segments'):
-    document = build_document(transcript, title='Interview', layout=layout)
-    return zipfile.ZipFile(io.BytesIO(text_document(document)))
+    odt = export_to_odt(transcript, title='Interview', layout=layout)
+    return zipfile.ZipFile(io.BytesIO(odt))
 
 
 def paragraphs(transcript, layout):

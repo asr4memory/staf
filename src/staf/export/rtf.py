@@ -1,9 +1,10 @@
-"""Export a document as Rich Text Format, for a word processor.
+"""Export as Rich Text Format, for a word processor.
 
 The file is ASCII: every other character is written as a Unicode control word.
 """
 
-from staf.export.document import Document, Paragraph
+from staf.export.document import Layout, Paragraph, build_document
+from staf.format.schema import Transcript
 
 # Space after a paragraph in twips (1/1440 inch): 0.6 cm after the title,
 # 0.4 cm after a block.
@@ -11,7 +12,8 @@ TITLE_SPACE_AFTER = 340
 GAP = 227
 
 
-def export_to_rtf(document: Document) -> bytes:
+def export_to_rtf(transcript: Transcript, *, title: str, layout: Layout) -> bytes:
+    document = build_document(transcript, title=title, layout=layout)
     parts = [
         '{\\rtf1\\ansi\\ansicpg1252\\deff0\n',
         '{\\fonttbl{\\f0\\fswiss\\fcharset0 Arial;}}\n',
