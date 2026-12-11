@@ -1,6 +1,9 @@
 """Reading Whisper and WhisperX output with word timestamps."""
 
+from typing import Self
 from uuid import uuid4
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from staf.format.schema import Transcript, parse_staf_content
 
@@ -14,86 +17,49 @@ def _new_id(prefix: str) -> str:
     return f'{prefix}_{uuid4().hex}'
 
 
-_MESSAGES = {
-    'not-an-object': 'The transcript must be a JSON object.',
-    'no-segments': 'The transcript must contain a non-empty list of segments.',
-    'segment-not-an-object': 'Segment {segment} must be a JSON object.',
-    'segment-timestamps': (
-        'Segment {segment} must have numeric start and end timestamps.'
-    ),
-    'no-words': 'Segment {segment} must contain a non-empty list of words.',
-    'word-not-an-object': 'Word {word} in segment {segment} must be a JSON object.',
-    'word-text': 'Word {word} in segment {segment} must have text.',
-    'word-timestamps': (
-        'Word {word} in segment {segment} must have numeric start and end '
-        'timestamps. Word-timestamped Whisper/WhisperX output is required.'
-    ),
-    'word-start-after-end': (
-        'Word {word} in segment {segment} must not start after it ends.'
-    ),
-}
+class _WhisperModel(BaseModel):
+    # Strict, so that a boolean or a string is not accepted as a timestamp.
+    # Keys the conversion does not read are ignored.
+    model_config = ConfigDict(strict=True, extra='ignore')
 
 
-class WhisperInputError(ValueError):
-    """Whisper input that cannot be read. ``code`` names the problem,
-    ``segment`` and ``word`` give its 1-based position where it has one."""
+class _WhisperWord(_WhisperModel):
+    word: str
+    start: float
+    end: float
 
-    def __init__(
-        self, code: str, *, segment: int | None = None, word: int | None = None
-    ):
-        self.code = code
-        self.segment = segment
-        self.word = word
-        super().__init__(_MESSAGES[code].format(segment=segment, word=word))
+    @field_validator('word')
+    @classmethod
+    def _has_text(cls, text: str) -> str:
+        if not text.strip():
+            raise ValueError('the word has no text')
+        return text
+
+    @model_validator(mode='after')
+    def _starts_before_it_ends(self) -> Self:
+        if self.start > self.end:
+            raise ValueError('the word starts after it ends')
+        return self
+
+
+class _WhisperSegment(_WhisperModel):
+    start: float
+    end: float
+    words: list[_WhisperWord] = Field(min_length=1)
+
+
+class _WhisperInput(_WhisperModel):
+    segments: list[_WhisperSegment] = Field(min_length=1)
 
 
 def from_whisper(content) -> Transcript:
     """Check Whisper or WhisperX output with word timestamps and convert it.
 
     Only the structure the conversion depends on is checked; other keys are
-    ignored. Raises WhisperInputError for the first problem found.
+    ignored. Raises pydantic.ValidationError, which lists every problem found.
     """
-    _check(content)
+    _WhisperInput.model_validate(content)
     return _whisper_to_staf(content)
-
-
-def _check(content) -> None:
-    if not isinstance(content, dict):
-        raise WhisperInputError('not-an-object')
-
-    segments = content.get('segments')
-    if not isinstance(segments, list) or not segments:
-        raise WhisperInputError('no-segments')
-
-    for segment_number, segment in enumerate(segments, start=1):
-        if not isinstance(segment, dict):
-            raise WhisperInputError('segment-not-an-object', segment=segment_number)
-        if not _is_timestamp(segment.get('start')) or not _is_timestamp(
-            segment.get('end')
-        ):
-            raise WhisperInputError('segment-timestamps', segment=segment_number)
-
-        words = segment.get('words')
-        if not isinstance(words, list) or not words:
-            raise WhisperInputError('no-words', segment=segment_number)
-
-        for word_number, word in enumerate(words, start=1):
-            position = {'segment': segment_number, 'word': word_number}
-            if not isinstance(word, dict):
-                raise WhisperInputError('word-not-an-object', **position)
-            text = word.get('word')
-            if not isinstance(text, str) or not text.strip():
-                raise WhisperInputError('word-text', **position)
-            if not _is_timestamp(word.get('start')) or not _is_timestamp(
-                word.get('end')
-            ):
-                raise WhisperInputError('word-timestamps', **position)
-            if word['start'] > word['end']:
-                raise WhisperInputError('word-start-after-end', **position)
-
-
-def _is_timestamp(value) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def _optional_string(value) -> str | None:

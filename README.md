@@ -19,18 +19,30 @@ pip install staf[pdf]
 
 ## Usage
 
-`parse_staf_content` validates a staf document and returns a `Transcript`.
-Each exporter in `staf.export` takes a `Transcript` and returns the file
-content as bytes:
+A `Transcript` is read either from a staf document or from Whisper or WhisperX
+output with word timestamps:
 
 ```python
 import json
 
-from staf.export import export_to_srt
 from staf.format.schema import parse_staf_content
+from staf.format.whisper import from_whisper
 
-with open('interview.json') as file:
+with open('staf.json') as file:
     transcript = parse_staf_content(json.load(file))
+
+with open('whisperx.json') as file:
+    transcript = from_whisper(json.load(file))
+```
+
+For invalid input, both functions raise `pydantic.ValidationError`, which lists
+every problem with its location.
+
+Each exporter in `staf.export` takes a `Transcript` and returns the file
+content as bytes:
+
+```python
+from staf.export import export_to_srt
 
 with open('interview.srt', 'wb') as file:
     file.write(export_to_srt(transcript))
@@ -38,8 +50,6 @@ with open('interview.srt', 'wb') as file:
 
 The exporters write CSV, MAXQDA, ODS, ODT, PDF, RTF, SRT, TEI, TXT, WebVTT,
 WhisperX JSON and staf.
-`staf.format.whisper.from_whisper` checks Whisper or WhisperX output and
-converts it to a `Transcript`.
 
 ## Licence
 

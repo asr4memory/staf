@@ -1,8 +1,9 @@
 import copy
 
 import pytest
+from pydantic import ValidationError
 
-from staf.format.whisper import WhisperInputError, from_whisper
+from staf.format.whisper import from_whisper
 
 WHISPERX_CONTENT = {
     'language': 'en',
@@ -71,10 +72,11 @@ def whisperx_content():
     return copy.deepcopy(WHISPERX_CONTENT)
 
 
-def rejected(content) -> WhisperInputError:
-    with pytest.raises(WhisperInputError) as excinfo:
+def error_locations(content) -> list[tuple]:
+    """The location of every problem found in content."""
+    with pytest.raises(ValidationError) as excinfo:
         from_whisper(content)
-    return excinfo.value
+    return [error['loc'] for error in excinfo.value.errors()]
 
 
 def test_whisperx_output_with_speakers_and_scores_is_accepted():
@@ -95,39 +97,35 @@ def test_plain_whisper_output_with_word_timestamps_is_accepted():
 
 @pytest.mark.parametrize('content', [[], 'text', 42, None])
 def test_content_that_is_not_an_object_is_rejected(content):
-    assert rejected(content).code == 'not-an-object'
+    assert error_locations(content) == [()]
 
 
 @pytest.mark.parametrize('content', [{}, {'segments': []}, {'segments': {}}])
 def test_content_without_a_non_empty_segment_list_is_rejected(content):
-    assert rejected(content).code == 'no-segments'
+    assert error_locations(content) == [('segments',)]
 
 
-def test_a_segment_that_is_not_an_object_is_rejected_with_its_position():
+def test_a_segment_that_is_not_an_object_is_rejected():
     content = whisperx_content()
     content['segments'].append('not a segment')
 
-    error = rejected(content)
-
-    assert (error.code, error.segment, error.word) == ('segment-not-an-object', 2, None)
+    assert error_locations(content) == [('segments', 1)]
 
 
 @pytest.mark.parametrize(
-    'change',
+    ('change', 'field'),
     [
-        lambda segment: segment.pop('start'),
-        lambda segment: segment.update(end=True),
-        lambda segment: segment.update(start='0.46'),
+        (lambda segment: segment.pop('start'), 'start'),
+        (lambda segment: segment.update(end=True), 'end'),
+        (lambda segment: segment.update(start='0.46'), 'start'),
     ],
     ids=['missing', 'boolean', 'string'],
 )
-def test_a_segment_without_numeric_timestamps_is_rejected(change):
+def test_a_segment_without_numeric_timestamps_is_rejected(change, field):
     content = whisperx_content()
     change(content['segments'][0])
 
-    error = rejected(content)
-
-    assert (error.code, error.segment) == ('segment-timestamps', 1)
+    assert error_locations(content) == [('segments', 0, field)]
 
 
 @pytest.mark.parametrize('words', [None, []], ids=['missing', 'empty'])
@@ -135,64 +133,53 @@ def test_a_segment_without_a_non_empty_word_list_is_rejected(words):
     content = whisperx_content()
     content['segments'][0]['words'] = words
 
-    error = rejected(content)
-
-    assert (error.code, error.segment) == ('no-words', 1)
+    assert error_locations(content) == [('segments', 0, 'words')]
 
 
-def test_a_word_that_is_not_an_object_is_rejected_with_its_position():
+def test_a_word_that_is_not_an_object_is_rejected():
     content = whisperx_content()
     content['segments'][0]['words'][1] = 'thank'
 
-    error = rejected(content)
-
-    assert (error.code, error.segment, error.word) == ('word-not-an-object', 1, 2)
+    assert error_locations(content) == [('segments', 0, 'words', 1)]
 
 
-@pytest.mark.parametrize('text', [None, '  '], ids=['missing', 'blank'])
+@pytest.mark.parametrize('text', [None, '', '  '], ids=['missing', 'empty', 'blank'])
 def test_a_word_without_text_is_rejected(text):
     content = whisperx_content()
     content['segments'][0]['words'][2]['word'] = text
 
-    error = rejected(content)
-
-    assert (error.code, error.segment, error.word) == ('word-text', 1, 3)
+    assert error_locations(content) == [('segments', 0, 'words', 2, 'word')]
 
 
 @pytest.mark.parametrize(
-    'change',
+    ('change', 'field'),
     [
-        lambda word: word.pop('start'),
-        lambda word: word.update(end='0.58'),
-        lambda word: word.update(start=False),
+        (lambda word: word.pop('start'), 'start'),
+        (lambda word: word.update(end='0.58'), 'end'),
+        (lambda word: word.update(start=False), 'start'),
     ],
     ids=['missing', 'string', 'boolean'],
 )
-def test_a_word_without_numeric_timestamps_is_rejected(change):
+def test_a_word_without_numeric_timestamps_is_rejected(change, field):
     content = whisperx_content()
     change(content['segments'][0]['words'][1])
 
-    error = rejected(content)
-
-    assert (error.code, error.segment, error.word) == ('word-timestamps', 1, 2)
+    assert error_locations(content) == [('segments', 0, 'words', 1, field)]
 
 
 def test_a_word_starting_after_it_ends_is_rejected():
     content = whisperx_content()
     content['segments'][0]['words'][0].update(start=0.6, end=0.46)
 
-    error = rejected(content)
-
-    assert (error.code, error.segment, error.word) == ('word-start-after-end', 1, 1)
+    assert error_locations(content) == [('segments', 0, 'words', 0)]
 
 
-def test_the_message_names_the_position():
+def test_every_problem_is_reported():
     content = whisperx_content()
-    content['segments'][0]['words'][2]['word'] = ''
+    content['segments'][0]['words'][0]['word'] = ''
+    del content['segments'][0]['words'][2]['end']
 
-    assert str(rejected(content)) == 'Word 3 in segment 1 must have text.'
-
-
-def test_the_error_is_a_value_error():
-    with pytest.raises(ValueError):
-        from_whisper({})
+    assert error_locations(content) == [
+        ('segments', 0, 'words', 0, 'word'),
+        ('segments', 0, 'words', 2, 'end'),
+    ]
