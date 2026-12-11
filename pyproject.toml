@@ -11,6 +11,17 @@ authors = [
     { name = "Peter Kompiel", email = "peter.kompiel@fu-berlin.de" },
 ]
 requires-python = ">=3.13"
+keywords = ["transcript", "speech", "whisper", "whisperx", "tei", "srt", "webvtt"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Text Processing :: Markup :: XML",
+]
 dependencies = [
     "jinja2>=3.1.6",
     "pydantic>=2.14.4",
