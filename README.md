@@ -19,30 +19,20 @@ pip install staf[pdf]
 
 ## Usage
 
-A `Transcript` is read either from a staf document or from Whisper or WhisperX
-output with word timestamps:
+### Exporting a staf transcript
 
-```python
-import json
-
-from staf.format.schema import parse_staf_content
-from staf.format.whisper import from_whisper
-
-with open('staf.json') as file:
-    transcript = parse_staf_content(json.load(file))
-
-with open('whisperx.json') as file:
-    transcript = from_whisper(json.load(file))
-```
-
-For invalid input, both functions raise `pydantic.ValidationError`, which lists
-every problem with its location.
-
+`parse_staf_content` validates a staf document and returns a `Transcript`.
 Each exporter in `staf.export` takes a `Transcript` and returns the file
 content as bytes:
 
 ```python
+import json
+
 from staf.export import export_to_srt
+from staf.format.schema import parse_staf_content
+
+with open('interview.json') as file:
+    transcript = parse_staf_content(json.load(file))
 
 with open('interview.srt', 'wb') as file:
     file.write(export_to_srt(transcript))
@@ -50,6 +40,21 @@ with open('interview.srt', 'wb') as file:
 
 The exporters write CSV, MAXQDA, ODS, ODT, PDF, RTF, SRT, TEI, TXT, WebVTT,
 WhisperX JSON and staf.
+
+### Importing Whisper output
+
+`from_whisper` converts Whisper or WhisperX output with word timestamps to a
+`Transcript`:
+
+```python
+from staf.format.whisper import from_whisper
+
+with open('whisperx.json') as file:
+    transcript = from_whisper(json.load(file))
+```
+
+For invalid input, `parse_staf_content` and `from_whisper` raise
+`pydantic.ValidationError`, which lists every problem with its location.
 
 ## Licence
 
