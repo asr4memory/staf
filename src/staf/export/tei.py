@@ -32,7 +32,10 @@ def export_to_tei(
     duration: int,
     export_date: datetime.date,
     layout: Literal['segments', 'words'],
+    exported_by: str | None = None,
 ) -> bytes:
+    """exported_by names the exporting application in the header sentence
+    'Exported from {exported_by} on {export_date}.'"""
     # The elements carry no namespace and the root declares it as the default.
     # ET.register_namespace is not used: its registry is process-wide, and
     # WeasyPrint registers its own namespace under the empty prefix.
@@ -46,9 +49,10 @@ def export_to_tei(
     header = ET.SubElement(root, 'teiHeader')
     file_desc = ET.SubElement(header, 'fileDesc')
     ET.SubElement(ET.SubElement(file_desc, 'titleStmt'), 'title').text = title
+    source = f' from {exported_by}' if exported_by else ''
     ET.SubElement(
         ET.SubElement(file_desc, 'publicationStmt'), 'p'
-    ).text = f'Exported from the Media Management Tool on {export_date.isoformat()}.'
+    ).text = f'Exported{source} on {export_date.isoformat()}.'
     _add_recording(
         ET.SubElement(file_desc, 'sourceDesc'), media_filename, media_type, duration
     )

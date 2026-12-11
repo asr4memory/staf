@@ -37,7 +37,17 @@ def test_the_header_names_the_transcript_and_the_export_date(export_transcript):
     root = parsed(export_transcript)
 
     assert root.find(f'.//{TEI}titleStmt/{TEI}title').text == 'Interview mit Alice'
-    assert '2026-10-18' in root.find(f'.//{TEI}publicationStmt/{TEI}p').text
+    assert (
+        root.find(f'.//{TEI}publicationStmt/{TEI}p').text == 'Exported on 2026-10-18.'
+    )
+
+
+def test_the_header_names_the_exporting_application(export_transcript):
+    root = parsed(export_transcript, exported_by='the Media Management Tool')
+
+    assert root.find(f'.//{TEI}publicationStmt/{TEI}p').text == (
+        'Exported from the Media Management Tool on 2026-10-18.'
+    )
 
 
 def test_the_header_describes_the_recording(export_transcript):
