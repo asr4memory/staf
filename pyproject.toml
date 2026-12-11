@@ -16,6 +16,10 @@ dependencies = [
     "pydantic>=2.14.4",
 ]
 
+[project.urls]
+Repository = "https://github.com/asr4memory/staf"
+Issues = "https://github.com/asr4memory/staf/issues"
+
 [project.optional-dependencies]
 pdf = [
     "weasyprint>=70.0",
