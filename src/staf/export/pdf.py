@@ -28,8 +28,12 @@ def export_to_pdf(
     metadata_language: str,
     layout: Layout,
 ) -> bytes:
-    """The metadata are (label, value) pairs for the title block, with the
-    labels in metadata_language."""
+    """PDF/A-2a, tagged for screen readers, headed by the title.
+
+    layout is segments, turns or text, as described in staf.export. The
+    metadata are (label, value) pairs for the title block, with the labels in
+    metadata_language. Needs WeasyPrint, the optional dependency staf[pdf].
+    """
     # Imported here, because WeasyPrint is an optional dependency: the other
     # exports work without it, and importing staf.export does not load it.
     from weasyprint import HTML

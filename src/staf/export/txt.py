@@ -5,6 +5,11 @@ from staf.format.schema import Transcript
 
 
 def export_to_txt(transcript: Transcript, *, title: str, layout: Layout) -> bytes:
+    """Plain text: the title, then one line per paragraph, with an empty line
+    before each block.
+
+    layout is segments, turns or text, as described in staf.export.
+    """
     document = build_document(transcript, title=title, layout=layout)
     lines = [document.title]
     for block in document.blocks:

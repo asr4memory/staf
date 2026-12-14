@@ -7,6 +7,11 @@ from staf.format.schema import Segment, Transcript
 
 
 def export_to_srt(transcript: Transcript) -> bytes:
+    """SubRip subtitles: one numbered block per segment, for a video player.
+
+    The speaker's name, if the segment has a speaker, precedes the text,
+    followed by a colon.
+    """
     speaker_labels = speaker_labels_by_id(transcript)
 
     blocks = [

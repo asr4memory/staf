@@ -22,6 +22,16 @@ def export_to_maxqda(
     *,
     layout: Literal['segments', 'turns', 'segments-without-speakers'],
 ) -> bytes:
+    """Tab-separated lines for the import into MAXQDA, without a header.
+
+    Each line holds the start time as H:MM:SS.t, the speaker followed by a
+    colon, and the text. Pauses are written into the text as markers such as
+    [Pause 2,3 s].
+
+    layout is segments for one line per segment, turns for one line per run
+    of consecutive segments of the same speaker, or segments-without-speakers
+    for one line per segment without the speaker column.
+    """
     speaker_labels = speaker_labels_by_id(transcript)
     texts = segment_texts(transcript, pause_marker=_pause_marker)
 

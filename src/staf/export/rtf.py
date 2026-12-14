@@ -13,6 +13,11 @@ GAP = 227
 
 
 def export_to_rtf(transcript: Transcript, *, title: str, layout: Layout) -> bytes:
+    """Rich Text Format for a word processor, headed by the title.
+
+    layout is segments, turns or text, as described in staf.export. The file
+    is ASCII: every other character is written as a Unicode control word.
+    """
     document = build_document(transcript, title=title, layout=layout)
     parts = [
         '{\\rtf1\\ansi\\ansicpg1252\\deff0\n',

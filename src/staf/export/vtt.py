@@ -8,6 +8,10 @@ from staf.format.schema import Segment, Transcript, Word
 
 
 def export_to_vtt(transcript: Transcript) -> bytes:
+    """WebVTT with one cue per segment, for reading along in a player.
+
+    The speaker, if the segment has one, is given as a voice tag.
+    """
     speaker_labels = speaker_labels_by_id(transcript)
 
     cues = [_cue(segment, speaker_labels) for segment in transcript.segments]
@@ -15,7 +19,11 @@ def export_to_vtt(transcript: Transcript) -> bytes:
 
 
 def export_to_vtt_words(transcript: Transcript) -> bytes:
-    """One cue per word. A redacted word is its own marker with its own times."""
+    """WebVTT with one cue per word, for checking the word timing in a player.
+
+    The segment's speaker, if it has one, is given as a voice tag. A redacted
+    word is its own [redacted] marker with its own times.
+    """
     speaker_labels = speaker_labels_by_id(transcript)
 
     cues = [

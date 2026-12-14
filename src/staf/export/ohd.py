@@ -18,6 +18,13 @@ HEADER = ['IN', 'SPEAKER', 'TRANSCRIPT']
 
 
 def export_to_ohd(transcript: Transcript, *, pause_markers: bool) -> bytes:
+    """Tab-separated text for the import into Oral-History.Digital.
+
+    A header row (IN, SPEAKER, TRANSCRIPT) is followed by one row per segment
+    with its start as HH:MM:SS.mmm, the speaker and the text. With
+    pause_markers, each pause is written into the text as <pN>, N being its
+    length in whole seconds, rounded down.
+    """
     output = io.StringIO(newline='')
     writer = csv.writer(output, delimiter='\t')
     writer.writerow(HEADER)
@@ -27,6 +34,11 @@ def export_to_ohd(transcript: Transcript, *, pause_markers: bool) -> bytes:
 
 
 def export_to_ohd_ods(transcript: Transcript, *, pause_markers: bool) -> bytes:
+    """The rows of export_to_ohd as an OpenDocument spreadsheet.
+
+    The start times are text cells, because Oral-History.Digital reads them as
+    text.
+    """
     # The timecode is a text cell, because Oral-History.Digital reads it as text.
     columns = [
         Column(HEADER[0], '3cm'),

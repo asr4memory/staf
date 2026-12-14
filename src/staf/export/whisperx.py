@@ -8,6 +8,12 @@ from staf.format.schema import Segment, Transcript, Word
 
 
 def export_to_whisperx(transcript: Transcript) -> bytes:
+    """WhisperX JSON, with the segments, their words and the timings of each.
+
+    As in WhisperX output, the words are repeated in a flat word_segments list.
+    The language and the model are written when known. from_whisper reads the
+    result back.
+    """
     speaker_labels = speaker_labels_by_id(transcript)
 
     segments = [

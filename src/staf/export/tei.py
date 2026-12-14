@@ -34,8 +34,17 @@ def export_to_tei(
     layout: Literal['segments', 'words'],
     exported_by: str | None = None,
 ) -> bytes:
-    """exported_by names the exporting application in the header sentence
-    'Exported from {exported_by} on {export_date}.'"""
+    """TEI XML, with the title, the recording and the speakers in the header.
+
+    media_filename and media_type (a MIME type) describe the recording; a type
+    beginning with audio makes it audio, any other video. duration is its
+    length in whole seconds, 0 for unknown. exported_by names the exporting
+    application in the header sentence 'Exported from {exported_by} on
+    {export_date}.'
+
+    layout is segments for one utterance per segment on a timeline, or words
+    for word by word after ISO 24624. Any other layout raises ValueError.
+    """
     # The elements carry no namespace and the root declares it as the default.
     # ET.register_namespace is not used: its registry is process-wide, and
     # WeasyPrint registers its own namespace under the empty prefix.

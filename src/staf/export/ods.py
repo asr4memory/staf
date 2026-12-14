@@ -21,6 +21,11 @@ COLUMNS = [
 
 
 def export_to_ods(transcript: Transcript) -> bytes:
+    """OpenDocument spreadsheet with a header row and one row per segment.
+
+    The columns are those of export_to_csv. Start and end are time values, so
+    a spreadsheet can calculate with them.
+    """
     speaker_labels = speaker_labels_by_id(transcript)
 
     rows: list[list[Cell]] = [

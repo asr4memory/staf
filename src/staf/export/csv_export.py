@@ -13,6 +13,12 @@ from staf.format.schema import Transcript
 
 
 def export_to_csv(transcript: Transcript) -> bytes:
+    """CSV with a header row and one row per segment.
+
+    The columns are index (counting from 1), start and end in seconds with
+    three decimal places, speaker and text. The speaker cell is empty for a
+    segment without a speaker. The dialect is RFC 4180, with CRLF line endings.
+    """
     speaker_labels = speaker_labels_by_id(transcript)
 
     # The default dialect is RFC 4180, with \r\n line endings.

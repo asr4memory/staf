@@ -1,3 +1,24 @@
+"""Exporters from a Transcript to transcript and document formats.
+
+Each exporter takes a Transcript and returns the file content as bytes. Text
+formats are encoded as UTF-8, except RTF, which is ASCII. All arguments after
+the transcript are keyword-only.
+
+Every exporter except export_to_staf writes the marker [redacted] in place of
+redacted words. A speaker appears by name, or by id when the name is empty.
+
+The document exports (TXT, ODT, RTF and PDF) take a title and one of three
+layouts:
+
+- segments: one block per segment, with its start and end time and its text,
+  and a speaker line wherever the speaker changes.
+- turns: one block per speaker turn, that is, consecutive segments of the same
+  speaker: a speaker line with the start time, then the joined text.
+- text: the segment texts only, one paragraph each, without speakers or times.
+
+An unknown layout raises ValueError.
+"""
+
 from .csv_export import export_to_csv
 from .entities import export_to_entities
 from .maxqda import export_to_maxqda
