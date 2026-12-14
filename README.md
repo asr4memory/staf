@@ -59,6 +59,11 @@ exception: in a staf document, a problem with how the parts refer to each
 other, such as an unknown speaker id, is reported only once every field is
 valid, and only the first such problem.
 
+## Format
+
+[docs/format.md](docs/format.md) describes the staf format and the reasons
+for its rules.
+
 ## Licence
 
 staf is licensed under the GNU Affero General Public License, version 3 or
