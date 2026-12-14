@@ -22,3 +22,6 @@ plugins:
       handlers:
         python:
           paths: [src]
+          options:
+            show_signature_annotations: true
+            separate_signature: true
