@@ -45,10 +45,7 @@ def build_document(transcript: Transcript, *, title: str, layout: Layout) -> Doc
     elif layout == 'text':
         # One block, so the paragraphs follow each other without gaps.
         blocks = [
-            [
-                [Span(segment_text(segment, merge_redactions=True), 'plain')]
-                for segment in transcript.segments
-            ]
+            [[Span(segment_text(segment), 'plain')] for segment in transcript.segments]
         ]
     else:
         raise ValueError(f'unknown layout: {layout!r}')
@@ -70,7 +67,7 @@ def _segment_blocks(transcript: Transcript) -> list[Block]:
             block.append([Span(f'{name}:', 'bold')])
         times = f'[{hhmmssmmm(segment.start)} --> {hhmmssmmm(segment.end)}]'
         block.append([Span(times, 'italic')])
-        block.append([Span(segment_text(segment, merge_redactions=True), 'plain')])
+        block.append([Span(segment_text(segment), 'plain')])
         blocks.append(block)
 
     return blocks

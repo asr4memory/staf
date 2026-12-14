@@ -33,7 +33,7 @@ def _file(cues: list[str]) -> bytes:
 
 def _cue(segment: Segment, speaker_labels: dict[str, str]) -> str:
     times = f'{hhmmssmmm(segment.start)} --> {hhmmssmmm(segment.end)}'
-    text = segment_text(segment, merge_redactions=True)
+    text = segment_text(segment)
 
     # Cues are not numbered: VTT allows an optional identifier line, and no
     # player requires it.

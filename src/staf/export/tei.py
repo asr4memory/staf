@@ -8,12 +8,12 @@ spoken language), for linguistic corpus tools.
 import datetime
 import re
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
-from staf.export.pauses import PAUSE_THRESHOLD
+from staf.export import view
 from staf.export.speakers import speaker_labels_by_id
-from staf.export.words import segment_text, word_text
+from staf.export.words import REDACTION_MARKER, segment_text
 from staf.format.schema import Segment, Transcript
 
 TEI_NAMESPACE = 'http://www.tei-c.org/ns/1.0'
@@ -95,14 +95,7 @@ def _add_segment_body(text: ET.Element, transcript: Transcript) -> None:
         utterance.set(XML_ID, segment.id)
         if segment.speakerId is not None:
             utterance.set('who', f'#{segment.speakerId}')
-        utterance.text = segment_text(segment, merge_redactions=True)
-
-
-@dataclass(frozen=True)
-class _Word:
-    text: str
-    id: str
-    start: float
+        utterance.text = segment_text(segment)
 
 
 @dataclass(frozen=True)
@@ -111,16 +104,11 @@ class _Punctuation:
 
 
 @dataclass(frozen=True)
-class _Pause:
-    duration: float
-
-
-@dataclass(frozen=True)
 class _Block:
     segment: Segment
     # A pause between the previous segment and this one, written before the block.
-    pause_before: _Pause | None
-    tokens: list[_Word | _Punctuation | _Pause]
+    pause_before: view.Pause | None
+    tokens: list[view.Word | view.Redaction | _Punctuation | view.Pause]
 
 
 def _add_word_body(text: ET.Element, transcript: Transcript) -> None:
@@ -131,7 +119,11 @@ def _add_word_body(text: ET.Element, transcript: Transcript) -> None:
     for block in blocks:
         times.add(block.segment.start)
         times.add(block.segment.end)
-        times.update(token.start for token in block.tokens if isinstance(token, _Word))
+        times.update(
+            token.start
+            for token in block.tokens
+            if isinstance(token, view.Word | view.Redaction)
+        )
     point_ids = _add_timeline(text, times)
 
     body = ET.SubElement(text, 'body')
@@ -142,45 +134,38 @@ def _add_word_body(text: ET.Element, transcript: Transcript) -> None:
 
 
 def _blocks(transcript: Transcript) -> list[_Block]:
-    """The tokens of each segment. A gap of at least PAUSE_THRESHOLD seconds
-    between two words is a pause: within a segment it is a token, between
-    segments it precedes the block. A run of words of the same redaction is
-    one word at the start of the run, and a pause within the run is not
-    marked."""
+    """The tokens of each segment, from view.items_with_pauses. A pause within
+    a segment is a token, a pause between segments precedes the block."""
     blocks = []
-    previous = None
-    for segment in transcript.segments:
+    for segment, entries in zip(
+        transcript.segments, view.items_with_pauses(transcript), strict=True
+    ):
         pause_before = None
-        tokens: list[_Word | _Punctuation | _Pause] = []
-        for word in segment.words:
-            continues_redaction = (
-                previous is not None
-                and word.redactionId is not None
-                and word.redactionId == previous.redactionId
-            )
-            if previous is not None and not continues_redaction:
-                gap = word.start - previous.end
-                if gap >= PAUSE_THRESHOLD:
-                    if tokens:
-                        tokens.append(_Pause(gap))
-                    else:
-                        pause_before = _Pause(gap)
-            if not continues_redaction:
-                tokens.extend(_word_tokens(word_text(word), word.id, word.start))
-            previous = word
+        tokens: list[view.Word | view.Redaction | _Punctuation | view.Pause] = []
+        for entry in entries:
+            if isinstance(entry, view.Pause):
+                if tokens:
+                    tokens.append(entry)
+                else:
+                    pause_before = entry
+            elif isinstance(entry, view.Word):
+                tokens.extend(_word_tokens(entry))
+            else:
+                tokens.append(entry)
         blocks.append(_Block(segment, pause_before, tokens))
 
     return blocks
 
 
-def _word_tokens(text: str, word_id: str, start: float) -> list[_Word | _Punctuation]:
-    """The word and its trailing punctuation as separate tokens."""
-    match = TRAILING_PUNCTUATION.fullmatch(text)
+def _word_tokens(word: view.Word) -> list[view.Word | _Punctuation]:
+    """The word and its trailing punctuation as separate tokens, the word
+    without the punctuation."""
+    match = TRAILING_PUNCTUATION.fullmatch(word.text)
     if match is None:
-        return [_Word(text, word_id, start)]
+        return [word]
     if not match.group(1):
         return [_Punctuation(match.group(2))]
-    return [_Word(match.group(1), word_id, start), _Punctuation(match.group(2))]
+    return [replace(word, text=match.group(1)), _Punctuation(match.group(2))]
 
 
 def _add_annotation_block(
@@ -203,10 +188,13 @@ def _add_annotation_block(
     )
     ET.SubElement(seg, 'anchor', synch=f'#{point_ids[segment.start]}')
     for token in block.tokens:
-        if isinstance(token, _Word):
-            element = ET.SubElement(seg, 'w', synch=f'#{point_ids[token.start]}')
-            element.set(XML_ID, token.id)
-            element.text = token.text
+        if isinstance(token, view.Word):
+            _add_word(seg, token.id, token.text, point_ids[token.start])
+        elif isinstance(token, view.Redaction):
+            # A redaction is one word, with the id of the first word of its run.
+            _add_word(
+                seg, token.first_word_id, REDACTION_MARKER, point_ids[token.start]
+            )
         elif isinstance(token, _Punctuation):
             ET.SubElement(seg, 'pc').text = token.text
         else:
@@ -214,7 +202,13 @@ def _add_annotation_block(
     ET.SubElement(seg, 'anchor', synch=f'#{point_ids[segment.end]}')
 
 
-def _add_pause(parent: ET.Element, pause: _Pause) -> None:
+def _add_word(seg: ET.Element, word_id: str, text: str, point_id: str) -> None:
+    element = ET.SubElement(seg, 'w', synch=f'#{point_id}')
+    element.set(XML_ID, word_id)
+    element.text = text
+
+
+def _add_pause(parent: ET.Element, pause: view.Pause) -> None:
     ET.SubElement(parent, 'pause', dur=f'PT{_seconds(pause.duration)}S')
 
 

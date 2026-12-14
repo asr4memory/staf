@@ -1,15 +1,16 @@
-"""The text an exporter writes for a word and for a segment."""
+"""The text an exporter writes for a word, a view item and a segment."""
 
+from staf.export import view
 from staf.format.schema import Segment, Word
 
 REDACTION_MARKER = '[redacted]'
 
 
 def word_text(word: Word) -> str:
-    """The word as it is exported: the marker when it is redacted.
+    """The stored word as it is exported: the marker when it is redacted.
 
-    One marker per word, so the word keeps its own timings and the segment
-    keeps its word count.
+    One marker per word, for the formats that keep each word with its own
+    timings.
     """
     if word.redactionId is not None:
         return REDACTION_MARKER
@@ -17,22 +18,17 @@ def word_text(word: Word) -> str:
     return word.word
 
 
-def segment_text(segment: Segment, *, merge_redactions: bool) -> str:
-    """The segment's words joined with a single space.
+def item_text(item: view.Item) -> str:
+    """The view item as it is exported: one marker for a whole redaction."""
+    if isinstance(item, view.Redaction):
+        return REDACTION_MARKER
 
-    With merge_redactions, a run of consecutive words of the same redaction is
-    one marker instead of one marker per word.
-    """
-    texts = []
-    previous_redaction_id = None
-    for word in segment.words:
-        continues_run = (
-            word.redactionId is not None and word.redactionId == previous_redaction_id
-        )
-        if not (merge_redactions and continues_run):
-            texts.append(word_text(word))
-        previous_redaction_id = word.redactionId
+    return item.text
 
+
+def segment_text(segment: Segment) -> str:
+    """The segment's items joined with a single space, so a run of words of
+    one redaction is one marker."""
     # The word tokens carry their trailing punctuation, so a plain join
     # reproduces the original spacing.
-    return ' '.join(texts)
+    return ' '.join(item_text(item) for item in view.items(segment))

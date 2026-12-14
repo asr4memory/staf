@@ -30,7 +30,7 @@ def export_to_csv(transcript: Transcript) -> bytes:
                 f'{segment.start:.3f}',
                 f'{segment.end:.3f}',
                 speaker,
-                segment_text(segment, merge_redactions=True),
+                segment_text(segment),
             ]
         )
 

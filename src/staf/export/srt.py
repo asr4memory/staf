@@ -21,7 +21,7 @@ def _block(number: int, segment: Segment, speaker_labels: dict[str, str]) -> str
         f'{hhmmssmmm(segment.start, millisecond_separator=",")} --> '
         f'{hhmmssmmm(segment.end, millisecond_separator=",")}'
     )
-    text = segment_text(segment, merge_redactions=True)
+    text = segment_text(segment)
 
     if segment.speakerId is not None:
         # SubRip has no speaker convention, so the name is written as a text

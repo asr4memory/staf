@@ -3,7 +3,7 @@
 import json
 
 from staf.export.speakers import speaker_labels_by_id
-from staf.export.words import segment_text, word_text
+from staf.export.words import word_text
 from staf.format.schema import Segment, Transcript, Word
 
 
@@ -34,7 +34,7 @@ def _segment_to_dict(segment: Segment, speaker_labels: dict[str, str]) -> dict:
         'end': segment.end,
         # whisperX's words are the tokens of its text, so every redacted word
         # keeps its own marker here as well.
-        'text': segment_text(segment, merge_redactions=False),
+        'text': ' '.join(word_text(word) for word in segment.words),
     }
 
     if segment.speakerId is not None:

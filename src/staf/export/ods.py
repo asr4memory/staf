@@ -31,7 +31,7 @@ def export_to_ods(transcript: Transcript) -> bytes:
             speaker_labels[segment.speakerId]
             if segment.speakerId is not None
             else None,
-            segment_text(segment, merge_redactions=True),
+            segment_text(segment),
         ]
         for index, segment in enumerate(transcript.segments, start=1)
     ]

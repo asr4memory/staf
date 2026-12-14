@@ -24,10 +24,7 @@ def speaker_turns(
     segment texts, for example by texts with pause markers.
     """
     if texts is None:
-        texts = [
-            segment_text(segment, merge_redactions=True)
-            for segment in transcript.segments
-        ]
+        texts = [segment_text(segment) for segment in transcript.segments]
     speakers_by_id = {speaker.id: speaker for speaker in transcript.speakers}
 
     runs: list[list[tuple[Segment, str]]] = []
