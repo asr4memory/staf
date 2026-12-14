@@ -5,6 +5,9 @@ transcripts with word-level timestamps, speakers, named entities and
 redactions. This package contains the format's schema and exporters to common
 transcript and document formats.
 
+The documentation, with the API reference, is at
+<https://asr4memory.github.io/staf/>.
+
 ## Installation
 
 ```sh
@@ -61,8 +64,8 @@ valid, and only the first such problem.
 
 ## Format
 
-[docs/format.md](docs/format.md) describes the staf format and the reasons
-for its rules.
+[The staf format](https://asr4memory.github.io/staf/format/) describes the
+format and the reasons for its rules.
 
 ## Licence
 

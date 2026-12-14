@@ -28,6 +28,7 @@ dependencies = [
 ]
 
 [project.urls]
+Documentation = "https://asr4memory.github.io/staf/"
 Repository = "https://github.com/asr4memory/staf"
 Issues = "https://github.com/asr4memory/staf/issues"
 
