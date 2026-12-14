@@ -183,3 +183,36 @@ def test_every_problem_is_reported():
         ('segments', 0, 'words', 0, 'word'),
         ('segments', 0, 'words', 2, 'end'),
     ]
+
+
+@pytest.mark.parametrize('speaker', [5, True, ['SPEAKER_00']])
+def test_a_segment_speaker_that_is_not_a_string_is_rejected(speaker):
+    content = whisperx_content()
+    content['segments'][0]['speaker'] = speaker
+
+    assert error_locations(content) == [('segments', 0, 'speaker')]
+
+
+@pytest.mark.parametrize('speaker', [5, True, ['SPEAKER_00']])
+def test_a_word_speaker_that_is_not_a_string_is_rejected(speaker):
+    content = whisperx_content()
+    content['segments'][0]['words'][1]['speaker'] = speaker
+
+    assert error_locations(content) == [('segments', 0, 'words', 1, 'speaker')]
+
+
+def test_a_null_speaker_is_accepted_as_no_speaker():
+    content = whisperx_content()
+    content['segments'][0]['speaker'] = None
+    for word in content['segments'][0]['words']:
+        word['speaker'] = None
+
+    assert from_whisper(content).speakers == []
+
+
+@pytest.mark.parametrize('score', ['0.9', True, None, -0.1, 1.1], ids=str)
+def test_a_word_score_that_is_not_a_number_from_0_to_1_is_rejected(score):
+    content = whisperx_content()
+    content['segments'][0]['words'][1]['score'] = score
+
+    assert error_locations(content) == [('segments', 0, 'words', 1, 'score')]
