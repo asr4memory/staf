@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 – 2026-12-14
 
 - The whisperX export writes the transcript's `model` as a top-level key, so it
   survives a round trip through `from_whisper`.
