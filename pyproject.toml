@@ -46,8 +46,8 @@ dev = [
     "ruff>=0.17.7",
 ]
 docs = [
-    "mkdocs-material>=9.8.2",
     "mkdocstrings[python]>=1.0.8",
+    "zensical>=0.1.6",
 ]
 
 [tool.ruff.format]
