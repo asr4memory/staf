@@ -104,6 +104,13 @@ class Segment(BaseModel):
 
 
 class Transcript(BaseModel):
+    """A staf document, as returned by parse_staf_content and from_whisper.
+
+    It is a Pydantic model whose fields mirror the JSON document. The staf
+    format page describes the fields and their rules. model_dump returns the
+    document as a dictionary again.
+    """
+
     model_config = ConfigDict(extra='forbid')
 
     format: Literal['staf']
