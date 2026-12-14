@@ -1,5 +1,6 @@
 import json
 
+from staf import from_whisper
 from staf.export import export_to_whisperx
 
 
@@ -97,6 +98,24 @@ def test_language_key_is_omitted_when_unknown(export_transcript):
     export_transcript.language = None
 
     assert 'language' not in exported(export_transcript)
+
+
+def test_model_is_written_when_known(export_transcript):
+    export_transcript.model = 'whisper-large-v3'
+
+    assert exported(export_transcript)['model'] == 'whisper-large-v3'
+
+
+def test_model_key_is_omitted_when_unknown(export_transcript):
+    export_transcript.model = None
+
+    assert 'model' not in exported(export_transcript)
+
+
+def test_model_survives_a_round_trip_through_the_whisper_import(export_transcript):
+    export_transcript.model = 'whisper-large-v3'
+
+    assert from_whisper(exported(export_transcript)).model == 'whisper-large-v3'
 
 
 def test_staf_identifiers_are_not_exported(export_transcript):

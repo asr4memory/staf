@@ -22,6 +22,10 @@ def export_to_whisperx(transcript: Transcript) -> bytes:
     if transcript.language is not None:
         # An unknown language is an absent key, not a null.
         document['language'] = transcript.language
+    if transcript.model is not None:
+        # Not part of whisperX's own output, but the top-level key the Whisper
+        # import reads it from, so a round trip keeps it.
+        document['model'] = transcript.model
     document['segments'] = segments
     document['word_segments'] = word_segments
 
