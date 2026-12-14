@@ -1,12 +1,13 @@
 name: Docs
 
-# Builds the documentation with Zensical and publishes it to GitHub Pages. The
-# repository's Pages source must be set to GitHub Actions.
+# Builds the documentation with Zensical and publishes it to GitHub Pages when
+# a version tag such as v0.1.0 is pushed, so the site describes the latest
+# release. The repository's Pages source must be set to GitHub Actions, and
+# the github-pages environment must allow deployments from v* tags.
 on:
   push:
-    branches:
-      - main
-  workflow_dispatch:
+    tags:
+      - "v*"
 
 # One deployment at a time; a newer push waits for the running one to finish.
 concurrency:
