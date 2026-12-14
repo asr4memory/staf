@@ -1,0 +1,24 @@
+site_name: staf
+site_description: Speech Transcript Annotation Format
+site_url: https://asr4memory.github.io/staf/
+repo_url: https://github.com/asr4memory/staf
+repo_name: asr4memory/staf
+
+theme:
+  name: material
+
+nav:
+  - Home: index.md
+  - Format: format.md
+  - API reference: reference.md
+
+markdown_extensions:
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
