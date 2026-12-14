@@ -2,10 +2,9 @@ import pytest
 
 from staf.format.schema import parse_staf_content
 
-# The shared export fixture, described in the mmt-py repository in
-# specs/2026-07-30-transcript-export.md under "Tests". Every fallback an
-# exporter has to handle is present exactly once, so a format's test does not
-# have to build its own content:
+# The shared export fixture. Every fallback an exporter has to handle is
+# present exactly once, so a format's test does not have to build its own
+# content:
 #
 #   - segment sg1  speaker s1, whose name is set
 #   - segment sg2  speaker s2, whose name is the empty string
@@ -14,8 +13,7 @@ from staf.format.schema import parse_staf_content
 # Segment sg2 carries the redaction r1 over two consecutive words, one of which
 # is the only word referencing mention m1, which is in turn the only mention
 # referencing entity e1. Applying the redaction therefore has to drop r1, m1
-# and e1 together. Nothing applies redactions before slice 6; until then the
-# marked words are exported like any others.
+# and e1 together.
 
 
 @pytest.fixture

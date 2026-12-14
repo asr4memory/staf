@@ -110,9 +110,9 @@ class Transcript(BaseModel):
     version: Literal[1]
     # ISO 639-1 code; None when unknown. Optional with a None default, so
     # content stored before the field existed still validates within version 1.
-    # The value is not constrained to a fixed language set, because that is the
-    # transcribe form's concern, but the empty string is rejected so that None
-    # is the only way of recording an unknown language.
+    # The value is not constrained to a fixed set of codes, but the empty
+    # string is rejected so that None is the only way of recording an unknown
+    # language.
     language: str | None = Field(default=None, min_length=1)
     # Name of the speech recognition model the transcript was produced with,
     # for example 'whisper-large-v3'; None when unknown. Optional with a None
@@ -130,7 +130,7 @@ class Transcript(BaseModel):
         every speaker/entity/mention/redaction/segment/word, that each
         speakerId, mentionId, entityId and redactionId resolves, that every
         mention and every redaction is referenced by at least one word
-        (editors must garbage-collect orphaned entries before saving), that a
+        (a program that removes the last reference also removes the entry), that a
         linked mention has the type of its entity, that no two entities share
         a wikidataId, and that no two entities share a name, whatever the type.
         Names are compared exactly. An entity without mentions is legal. Redactions carry
@@ -250,11 +250,11 @@ class Transcript(BaseModel):
 
 
 def parse_staf_content(content) -> Transcript:
-    """Parse the staf format (version 1) strictly into a Transcript.
+    """Validate a staf document (version 1) and return it as a Transcript.
 
-    Structure, types, enums, the colour format, and the relational invariants
-    are all expressed on the Pydantic models above. This guards data the
-    backend itself produced, so a failure is a bug rather than user input.
-    Returns the parsed Transcript and raises pydantic.ValidationError.
+    content is the decoded JSON, for example the result of json.load. Raises
+    pydantic.ValidationError. It lists every problem with a single field; of
+    the relations between parts, such as an unknown speakerId, it reports the
+    first problem only, and only once every field is valid.
     """
     return Transcript.model_validate(content)

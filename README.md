@@ -28,8 +28,8 @@ content as bytes:
 ```python
 import json
 
+from staf import parse_staf_content
 from staf.export import export_to_srt
-from staf.format.schema import parse_staf_content
 
 with open('interview.json') as file:
     transcript = parse_staf_content(json.load(file))
@@ -47,14 +47,17 @@ WhisperX JSON and staf.
 `Transcript`:
 
 ```python
-from staf.format.whisper import from_whisper
+from staf import from_whisper
 
 with open('whisperx.json') as file:
     transcript = from_whisper(json.load(file))
 ```
 
 For invalid input, `parse_staf_content` and `from_whisper` raise
-`pydantic.ValidationError`, which lists every problem with its location.
+`pydantic.ValidationError`, which lists every problem with its location. One
+exception: in a staf document, a problem with how the parts refer to each
+other, such as an unknown speaker id, is reported only once every field is
+valid, and only the first such problem.
 
 ## Licence
 

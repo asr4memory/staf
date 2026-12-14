@@ -14,9 +14,8 @@ from pydantic import (
 
 from staf.format.schema import Transcript, parse_staf_content
 
-# Single source of truth for speaker colours (currently mirrored in the Vue
-# store's SPEAKER_COLORS). Once content is born enriched, the frontend should
-# read colours from the file instead of re-deriving them.
+# The colours given to the speakers in the order of their names, repeated when
+# there are more speakers than colours.
 SPEAKER_COLORS = ['#5b9bd5', '#70ad47', '#ed7d31', '#9b59b6', '#17a589']
 
 
@@ -98,7 +97,7 @@ def from_whisper(content) -> Transcript:
 
 def _whisper_to_staf(whisper: _WhisperInput) -> Transcript:
     # Distinct speaker names from segments and words, sorted so the colour
-    # assignment is stable (mirrors the frontend get_all_speakers).
+    # assignment is stable.
     names = sorted(
         {
             name
@@ -138,10 +137,9 @@ def _whisper_to_staf(whisper: _WhisperInput) -> Transcript:
                         'score': word.score,
                         # Words inherit the segment speaker when unlabelled.
                         'speakerId': speaker_id(word.speaker) or segment_speaker,
-                        # Linked to a mention later by the NER service.
+                        # Whisper output has no named entities and no
+                        # redactions.
                         'mentionId': None,
-                        # Whisper input never carries redactions; the editor
-                        # links a word to one.
                         'redactionId': None,
                     }
                     for word in segment.words

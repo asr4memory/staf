@@ -30,8 +30,8 @@ def export_to_pdf(
 ) -> bytes:
     """The metadata are (label, value) pairs for the title block, with the
     labels in metadata_language."""
-    # Imported here, so that importing the views does not load the rendering
-    # stack.
+    # Imported here, because WeasyPrint is an optional dependency: the other
+    # exports work without it, and importing staf.export does not load it.
     from weasyprint import HTML
 
     html = render_pdf_html(
