@@ -1,13 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.2 – 2026-12-15
 
 - The format defines `language` as a BCP 47 language tag instead of an ISO 639-1
-  code, so regional variants such as `de-AT` and languages without a two-letter
-  code can be recorded. Existing ISO 639-1 codes are valid tags.
-- `parse_staf_content` rejects a `language` that does not have the form of a
-  language tag, such as `German` or `de_DE`. `from_whisper` treats such a value
-  as unknown.
+  code. Basic validations are added. Existing ISO 639-1 codes are valid tags.
 
 ## 0.2.1 – 2026-12-14
 
