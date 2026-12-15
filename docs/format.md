@@ -12,7 +12,7 @@ document; this text describes the format and the reasons for its rules.
 {
   "format": "staf",             // identity: what readers match on
   "version": 1,                 // revision of the shape, an integer
-  "language": "de",             // ISO 639-1 code, or null when unknown
+  "language": "de",             // BCP 47 language tag, or null when unknown
   "model": "whisper-large-v3",  // the speech recognition model, or null
   "speakers": [
     { "id": "spk_1", "name": "Alice", "color": "#5b9bd5" }
@@ -47,11 +47,16 @@ Times are in seconds. Unknown keys are rejected at every level.
   file this is, and `version` states which revision of its shape. A combined
   value such as `"staf-1"` would make a reader split the string before it can
   compare versions numerically.
-- **`language`** is an ISO 639-1 code or `null`. **`model`** names the speech
-  recognition model as a free-form string, such as `"whisper-large-v3"`, or is
-  `null`. Both are properties of the content, so they travel with the file.
-  Both are optional with a `null` default, and both reject the empty string, so
-  `null` is the only way of recording an unknown value.
+- **`language`** is a [BCP 47](https://www.rfc-editor.org/info/bcp47) language
+  tag or `null`. Use the shortest form: `"de"` rather than `"deu"`, with a region
+  or script only where it matters, as in `"de-AT"` or `"sr-Latn"`. Validation
+  requires a two- or three-letter language code, optionally followed by subtags
+  separated by hyphens.
+- **`model`** names the speech recognition model as a free-form string, such as
+  `"whisper-large-v3"`, or is `null`.
+- **`language` and `model`** are properties of the content, so they travel with
+  the file. Both are optional with a `null` default, and both reject the empty
+  string, so `null` is the only way of recording an unknown value.
 - **Provenance** ("which program wrote this file") is not part of `format` or
   `version`. If it is needed, it becomes a field of its own.
 
@@ -162,7 +167,8 @@ Validation is strict for staf documents and lenient for Whisper input:
   list of segments with numeric `start` and `end`, each with a non-empty list of
   words, and each word with text and numeric `start` and `end`, where `start` is
   not after `end`. Other keys are ignored, because Whisper and WhisperX output
-  differ in the keys they write. Word timestamps are required.
+  differ in the keys they write. Word timestamps are required. A `language` that
+  the staf format rejects, such as `"english"`, is read as `null`.
 
 ## Versioning
 

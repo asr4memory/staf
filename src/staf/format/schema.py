@@ -12,6 +12,10 @@ MentionId = Annotated[str, StringConstraints(min_length=1)]
 EntityId = Annotated[str, StringConstraints(min_length=1)]
 RedactionId = Annotated[str, StringConstraints(min_length=1)]
 
+# A simplified form of BCP 47: a two- or three-letter language code, then any
+# subtags. The order of the subtags and their registration are not checked.
+LANGUAGE_PATTERN = r'^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$'
+
 
 class Speaker(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -115,12 +119,11 @@ class Transcript(BaseModel):
 
     format: Literal['staf']
     version: Literal[1]
-    # ISO 639-1 code; None when unknown. Optional with a None default, so
-    # content stored before the field existed still validates within version 1.
-    # The value is not constrained to a fixed set of codes, but the empty
-    # string is rejected so that None is the only way of recording an unknown
-    # language.
-    language: str | None = Field(default=None, min_length=1)
+    # BCP 47 language tag, for example 'de' or 'de-AT'; None when unknown.
+    # Optional with a None default, so content stored before the field existed
+    # still validates within version 1. The pattern also rejects the empty
+    # string, so that None is the only way of recording an unknown language.
+    language: str | None = Field(default=None, pattern=LANGUAGE_PATTERN)
     # Name of the speech recognition model the transcript was produced with,
     # for example 'whisper-large-v3'; None when unknown. Optional with a None
     # default and non-empty when present, on the same grounds as language.

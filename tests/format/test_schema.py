@@ -57,11 +57,12 @@ def test_language_defaults_to_none_when_absent():
     assert transcript.language is None
 
 
-def test_accepts_a_language():
+@pytest.mark.parametrize('language', ['de', 'yue', 'de-AT', 'sr-Latn', 'de-CH-1901'])
+def test_accepts_a_language_tag(language):
     content = valid_content()
-    content['language'] = 'de'
+    content['language'] = language
     transcript = parse_staf_content(content)
-    assert transcript.language == 'de'
+    assert transcript.language == language
 
 
 def test_accepts_an_explicit_null_language():
@@ -93,6 +94,14 @@ def test_accepts_an_explicit_null_model():
 def test_rejects_an_empty_language():
     content = valid_content()
     content['language'] = ''
+    with pytest.raises(ValidationError):
+        parse_staf_content(content)
+
+
+@pytest.mark.parametrize('language', ['German', 'de_DE', 'de-', 'de\n'])
+def test_rejects_a_malformed_language(language):
+    content = valid_content()
+    content['language'] = language
     with pytest.raises(ValidationError):
         parse_staf_content(content)
 

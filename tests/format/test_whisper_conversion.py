@@ -172,6 +172,13 @@ def test_language_is_none_when_the_whisper_language_is_blank():
     assert result.language is None
 
 
+def test_language_is_none_when_the_whisper_language_is_malformed():
+    content = whisper_input()
+    content['language'] = 'english'
+    result = from_whisper(content)
+    assert result.language is None
+
+
 def test_model_is_none_when_the_whisper_model_is_blank():
     content = whisper_input()
     content['model'] = '  '

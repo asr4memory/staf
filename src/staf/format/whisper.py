@@ -1,5 +1,6 @@
 """Reading Whisper and WhisperX output with word timestamps."""
 
+import re
 from typing import Annotated, Self
 from uuid import uuid4
 
@@ -12,7 +13,7 @@ from pydantic import (
     model_validator,
 )
 
-from staf.format.schema import Transcript, parse_staf_content
+from staf.format.schema import LANGUAGE_PATTERN, Transcript, parse_staf_content
 
 # The colours given to the speakers in the order of their names, repeated when
 # there are more speakers than colours.
@@ -84,6 +85,15 @@ class _WhisperInput(_WhisperModel):
         if not isinstance(value, str):
             return None
         return value.strip() or None
+
+    @field_validator('language')
+    @classmethod
+    def _language_tag_or_none(cls, language: str | None) -> str | None:
+        """A value the staf format rejects, such as 'english', is treated as
+        unknown, so that it does not prevent the import."""
+        if language is None or not re.match(LANGUAGE_PATTERN, language):
+            return None
+        return language
 
 
 def from_whisper(content) -> Transcript:
