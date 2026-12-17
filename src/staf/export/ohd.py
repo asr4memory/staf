@@ -9,7 +9,7 @@ import csv
 import io
 
 from staf.export.opendocument import Column, spreadsheet
-from staf.export.pauses import segment_texts
+from staf.export.pauses import segment_texts, whole_seconds_marker
 from staf.export.speakers import speaker_labels_by_id
 from staf.export.timecode import hhmmssmmm
 from staf.format.schema import Transcript
@@ -51,7 +51,7 @@ def export_to_ohd_ods(transcript: Transcript, *, pause_markers: bool) -> bytes:
 def _rows(transcript: Transcript, *, pause_markers: bool) -> list[list[str]]:
     speaker_labels = speaker_labels_by_id(transcript)
     texts = segment_texts(
-        transcript, pause_marker=_pause_marker if pause_markers else None
+        transcript, pause_marker=whole_seconds_marker if pause_markers else None
     )
 
     return [
@@ -62,8 +62,3 @@ def _rows(transcript: Transcript, *, pause_markers: bool) -> list[list[str]]:
         ]
         for segment, text in zip(transcript.segments, texts, strict=True)
     ]
-
-
-def _pause_marker(seconds: float) -> str:
-    """<pN>, N being the pause in whole seconds, rounded down."""
-    return f'<p{int(seconds)}>'

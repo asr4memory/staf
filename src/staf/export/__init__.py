@@ -5,7 +5,8 @@ formats are encoded as UTF-8, except RTF, which is ASCII. All arguments after
 the transcript are keyword-only.
 
 Every exporter except export_to_staf writes the marker [redacted] in place of
-redacted words. A speaker appears by name, or by id when the name is empty.
+redacted words, or (redacted) in export_to_qualcoder. A speaker appears by name,
+or by id when the name is empty.
 
 The document exports (TXT, ODT, RTF and PDF) take one of three layouts:
 
@@ -25,6 +26,7 @@ from .ods import export_to_ods
 from .odt import export_to_odt
 from .ohd import export_to_ohd, export_to_ohd_ods
 from .pdf import export_to_pdf
+from .qualcoder import export_to_qualcoder
 from .rtf import export_to_rtf
 from .srt import export_to_srt
 from .staf import export_to_staf
@@ -42,6 +44,7 @@ __all__ = [
     'export_to_ohd',
     'export_to_ohd_ods',
     'export_to_pdf',
+    'export_to_qualcoder',
     'export_to_rtf',
     'export_to_srt',
     'export_to_staf',

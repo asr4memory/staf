@@ -5,6 +5,9 @@
 - **Breaking:** `export_to_txt`, `export_to_rtf` and `export_to_odt` no longer
   write a title and no longer take the `title` argument. `export_to_pdf` is
   unchanged.
+- New export `export_to_qualcoder`: one line per segment with the speaker, the
+  start time and the text, for linking the transcript to the recording in
+  QualCoder.
 
 ## 0.2.2 – 2026-12-15
 

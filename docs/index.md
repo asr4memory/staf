@@ -4,7 +4,8 @@ staf (Speech Transcript Annotation Format) is a JSON format for speech
 transcripts with word-level timestamps, speakers, named entities and
 redactions. The `staf` Python package validates staf documents, converts
 Whisper and WhisperX output, and exports transcripts to CSV, MAXQDA, ODS, ODT,
-Oral-History.Digital, PDF, RTF, SRT, TEI, TXT, WebVTT and WhisperX JSON.
+Oral-History.Digital, PDF, QualCoder, RTF, SRT, TEI, TXT, WebVTT and WhisperX
+JSON.
 
 ## Installation
 

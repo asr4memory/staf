@@ -18,10 +18,10 @@ def word_text(word: Word) -> str:
     return word.word
 
 
-def item_text(item: view.Item) -> str:
+def item_text(item: view.Item, *, redaction_marker: str = REDACTION_MARKER) -> str:
     """The view item as it is exported: one marker for a whole redaction."""
     if isinstance(item, view.Redaction):
-        return REDACTION_MARKER
+        return redaction_marker
 
     return item.text
 

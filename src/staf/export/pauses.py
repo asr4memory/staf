@@ -3,12 +3,15 @@
 from collections.abc import Callable
 
 from staf.export import view
-from staf.export.words import item_text
+from staf.export.words import REDACTION_MARKER, item_text
 from staf.format.schema import Transcript
 
 
 def segment_texts(
-    transcript: Transcript, *, pause_marker: Callable[[float], str] | None
+    transcript: Transcript,
+    *,
+    pause_marker: Callable[[float], str] | None,
+    redaction_marker: str = REDACTION_MARKER,
 ) -> list[str]:
     """The text of each segment, with a pause marker at the position of each
     pause of view.items_with_pauses.
@@ -22,7 +25,7 @@ def segment_texts(
     for index, entries in enumerate(view.items_with_pauses(transcript)):
         for entry in entries:
             if not isinstance(entry, view.Pause):
-                texts[index].append(item_text(entry))
+                texts[index].append(item_text(entry, redaction_marker=redaction_marker))
             elif pause_marker is not None:
                 # Before the segment's first item, the pause lies between this
                 # segment and the previous one.
@@ -30,3 +33,8 @@ def segment_texts(
                 texts[target].append(pause_marker(entry.duration))
 
     return [' '.join(words) for words in texts]
+
+
+def whole_seconds_marker(seconds: float) -> str:
+    """<pN>, N being the pause in whole seconds, rounded down."""
+    return f'<p{int(seconds)}>'
