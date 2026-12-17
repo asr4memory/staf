@@ -19,7 +19,7 @@ The document exports (TXT, ODT, RTF and PDF) take one of three layouts:
 An unknown layout raises ValueError. The PDF export also takes a title.
 """
 
-from .csv_export import export_to_csv
+from .csv_export import export_to_csv, export_to_tsv_words
 from .entities import export_to_entities
 from .maxqda import export_to_maxqda
 from .ods import export_to_ods
@@ -49,6 +49,7 @@ __all__ = [
     'export_to_srt',
     'export_to_staf',
     'export_to_tei',
+    'export_to_tsv_words',
     'export_to_txt',
     'export_to_vtt',
     'export_to_vtt_words',

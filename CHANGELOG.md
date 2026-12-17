@@ -8,6 +8,8 @@
 - New export `export_to_qualcoder`: one line per segment with the speaker, the
   start time and the text, for linking the transcript to the recording in
   QualCoder.
+- New export `export_to_tsv_words`: a tab-separated table with one row per word,
+  its start and end time and its recognition score.
 
 ## 0.2.2 – 2026-12-15
 

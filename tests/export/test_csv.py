@@ -1,7 +1,7 @@
 import csv
 import io
 
-from staf.export import export_to_csv
+from staf.export import export_to_csv, export_to_tsv_words
 from staf.format.schema import parse_staf_content
 
 
@@ -39,3 +39,28 @@ def test_a_text_with_a_comma_and_a_quotation_mark_is_quoted(export_content):
     result = export_to_csv(transcript).decode('utf-8')
 
     assert '"Er sagte ""ja"", schön."' in result
+
+
+def test_words_are_one_tab_separated_row_each(export_content):
+    export_content['segments'][0]['words'][0]['score'] = 0.98
+    rows = export_to_tsv_words(parse_staf_content(export_content)).decode('utf-8')
+
+    assert rows.startswith(
+        'WORD\tSTART\tEND\tSCORE\r\n'
+        'Hi,\t00:00:00.000\t00:00:00.300\t0.98\r\n'
+        'wie\t00:00:00.400\t00:00:01.000\t'
+    )
+    words = sum(len(segment['words']) for segment in export_content['segments'])
+    assert rows.count('\r\n') == 1 + words
+
+
+def test_each_redacted_word_is_a_marker_with_its_times_and_no_score(
+    export_transcript,
+):
+    rows = export_to_tsv_words(export_transcript).decode('utf-8').splitlines()
+
+    assert [row for row in rows if '[redacted]' in row] == [
+        '[redacted]\t00:00:05.500\t00:00:06.200\t',
+        '[redacted]\t00:00:06.300\t00:00:07.900\t',
+    ]
+    assert not any('Berlin' in row for row in rows)

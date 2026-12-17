@@ -41,8 +41,8 @@ with open('interview.srt', 'wb') as file:
     file.write(export_to_srt(transcript))
 ```
 
-The exporters write CSV, MAXQDA, ODS, ODT, PDF, QualCoder, RTF, SRT, TEI, TXT,
-WebVTT, WhisperX JSON and staf.
+The exporters write CSV, MAXQDA, ODS, ODT, PDF, QualCoder, RTF, SRT, TEI, TSV,
+TXT, WebVTT, WhisperX JSON and staf.
 
 ### Importing Whisper output
 
