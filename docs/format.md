@@ -151,9 +151,10 @@ mention, a whole mention or several mentions.
   when they are set. They are set together or not at all, and `start` is not
   after `end`.
 - **In the exports**, every exporter in `staf.export` except the staf export
-  writes the marker `[redacted]` instead of the redacted words, or `(redacted)`
-  in the QualCoder export, where brackets mark a speaker. The staf export
-  writes the document unchanged, redactions included.
+  writes the marker `[redacted]` instead of the redacted words. The QualCoder
+  export writes `(redacted)`, because brackets mark a speaker there, and the TEI
+  exports write a `gap` element. The staf export writes the document unchanged,
+  redactions included.
 - **A redaction is not access control.** The redacted words remain in the
   document.
 

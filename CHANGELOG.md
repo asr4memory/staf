@@ -1,22 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 – 2026-12-17
 
-- **Breaking:** `export_to_txt`, `export_to_rtf` and `export_to_odt` no longer
-  write a title and no longer take the `title` argument. `export_to_pdf` is
-  unchanged.
-- New export `export_to_qualcoder`: one line per segment with the speaker, the
-  start time and the text, for linking the transcript to the recording in
-  QualCoder.
-- New export `export_to_tsv_words`: a tab-separated table with one row per word,
-  its start and end time and its recognition score.
+- New exports `export_to_qualcoder` and `export_to_tsv_words`.
+- `export_to_txt`, `export_to_rtf` and `export_to_odt` no longer write a title or
+  take the `title` argument.
 - `export_to_tei` no longer takes `layout`. The words layout is now the function
   `export_to_iso_tei`.
 - `export_to_iso_tei` can be imported into EXMARaLDA, FOLKER and OrthoNormal. It
   also writes the linked entities and their mentions.
 - Both TEI exports write a `gap` element in place of redacted words instead of
   the marker `[redacted]`.
-- **Breaking:** line breaks in words, speaker names and entity names are rejected.
+- Line breaks in words, speaker names and entity names are rejected.
 
 ## 0.2.2 – 2026-12-15
 
