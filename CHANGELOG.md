@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking:** `export_to_txt`, `export_to_rtf` and `export_to_odt` no longer
+  write a title and no longer take the `title` argument. `export_to_pdf` is
+  unchanged.
+
 ## 0.2.2 – 2026-12-15
 
 - The format defines `language` as a BCP 47 language tag instead of an ISO 639-1

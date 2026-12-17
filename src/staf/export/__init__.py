@@ -7,8 +7,7 @@ the transcript are keyword-only.
 Every exporter except export_to_staf writes the marker [redacted] in place of
 redacted words. A speaker appears by name, or by id when the name is empty.
 
-The document exports (TXT, ODT, RTF and PDF) take a title and one of three
-layouts:
+The document exports (TXT, ODT, RTF and PDF) take one of three layouts:
 
 - segments: one block per segment, with its start and end time and its text,
   and a speaker line wherever the speaker changes.
@@ -16,7 +15,7 @@ layouts:
   speaker: a speaker line with the start time, then the joined text.
 - text: the segment texts only, one paragraph each, without speakers or times.
 
-An unknown layout raises ValueError.
+An unknown layout raises ValueError. The PDF export also takes a title.
 """
 
 from .csv_export import export_to_csv

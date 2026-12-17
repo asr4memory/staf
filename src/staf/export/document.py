@@ -1,6 +1,6 @@
 """The content of the document exports, independent of the file format.
 
-A document is a title and a list of blocks. A block is a list of paragraphs,
+A document is a list of blocks. A block is a list of paragraphs,
 and a gap follows each block. A paragraph is a list of styled spans. The
 format writers only decide how a block, a paragraph and a style look.
 """
@@ -32,12 +32,11 @@ Block = list[Paragraph]
 
 @dataclass(frozen=True)
 class Document:
-    title: str
     language: str | None
     blocks: list[Block]
 
 
-def build_document(transcript: Transcript, *, title: str, layout: Layout) -> Document:
+def build_document(transcript: Transcript, *, layout: Layout) -> Document:
     if layout == 'segments':
         blocks = _segment_blocks(transcript)
     elif layout == 'turns':
@@ -50,7 +49,7 @@ def build_document(transcript: Transcript, *, title: str, layout: Layout) -> Doc
     else:
         raise ValueError(f'unknown layout: {layout!r}')
 
-    return Document(title=title, language=transcript.language, blocks=blocks)
+    return Document(language=transcript.language, blocks=blocks)
 
 
 def _segment_blocks(transcript: Transcript) -> list[Block]:

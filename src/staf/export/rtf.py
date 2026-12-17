@@ -6,24 +6,21 @@ The file is ASCII: every other character is written as a Unicode control word.
 from staf.export.document import Layout, Paragraph, build_document
 from staf.format.schema import Transcript
 
-# Space after a paragraph in twips (1/1440 inch): 0.6 cm after the title,
-# 0.4 cm after a block.
-TITLE_SPACE_AFTER = 340
+# Space after a block in twips (1/1440 inch): 0.4 cm.
 GAP = 227
 
 
-def export_to_rtf(transcript: Transcript, *, title: str, layout: Layout) -> bytes:
-    """Rich Text Format for a word processor, headed by the title.
+def export_to_rtf(transcript: Transcript, *, layout: Layout) -> bytes:
+    """Rich Text Format for a word processor.
 
     layout is segments, turns or text, as described in staf.export. The file
     is ASCII: every other character is written as a Unicode control word.
     """
-    document = build_document(transcript, title=title, layout=layout)
+    document = build_document(transcript, layout=layout)
     parts = [
         '{\\rtf1\\ansi\\ansicpg1252\\deff0\n',
         '{\\fonttbl{\\f0\\fswiss\\fcharset0 Arial;}}\n',
         '\\fs24\n',
-        f'{{\\pard\\sa{TITLE_SPACE_AFTER}\\b\\fs32 {_escape(document.title)}\\par}}\n',
     ]
     for block in document.blocks:
         for index, paragraph in enumerate(block):

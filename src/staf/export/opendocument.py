@@ -2,8 +2,8 @@
 
 The spreadsheet has one sheet with a bold header row that is frozen in
 LibreOffice. The type of each cell value decides the type of the cell. The
-text document has the document's title, its paragraphs and a gap after each
-block, and declares the document's language.
+text document has the document's paragraphs and a gap after each block, and
+declares the document's language.
 """
 
 import datetime
@@ -113,7 +113,6 @@ def _text_content(document: Document) -> bytes:
         'office:document-content', {**NAMESPACES, 'office:version': ODF_VERSION}
     )
     styles = ET.SubElement(root, 'office:automatic-styles')
-    _add_paragraph_style(styles, 'P_title', margin_bottom='0.6cm', font_size='16pt')
     _add_paragraph_style(styles, 'P_line', margin_bottom='0cm')
     _add_paragraph_style(styles, 'P_gap', margin_bottom='0.4cm')
     for name, attribute, value in [
@@ -126,7 +125,6 @@ def _text_content(document: Document) -> bytes:
         ET.SubElement(style, 'style:text-properties', {attribute: value})
 
     body = ET.SubElement(ET.SubElement(root, 'office:body'), 'office:text')
-    ET.SubElement(body, 'text:p', {'text:style-name': 'P_title'}).text = document.title
     for block in document.blocks:
         for index, paragraph in enumerate(block):
             # The last paragraph of a block carries the gap as its margin.
@@ -136,9 +134,7 @@ def _text_content(document: Document) -> bytes:
     return _serialize(root)
 
 
-def _add_paragraph_style(
-    styles: ET.Element, name: str, *, margin_bottom: str, font_size: str | None = None
-) -> None:
+def _add_paragraph_style(styles: ET.Element, name: str, *, margin_bottom: str) -> None:
     style = ET.SubElement(
         styles, 'style:style', {'style:name': name, 'style:family': 'paragraph'}
     )
@@ -147,12 +143,6 @@ def _add_paragraph_style(
         'style:paragraph-properties',
         {'fo:margin-top': '0cm', 'fo:margin-bottom': margin_bottom},
     )
-    if font_size is not None:
-        ET.SubElement(
-            style,
-            'style:text-properties',
-            {'fo:font-size': font_size, 'fo:font-weight': 'bold'},
-        )
 
 
 def _add_paragraph(body: ET.Element, paragraph: Paragraph, style_name: str) -> None:
@@ -198,7 +188,6 @@ def _meta(document: Document) -> bytes:
         'office:document-meta', {**NAMESPACES, 'office:version': ODF_VERSION}
     )
     meta = ET.SubElement(root, 'office:meta')
-    ET.SubElement(meta, 'dc:title').text = document.title
     if document.language is not None:
         ET.SubElement(meta, 'dc:language').text = document.language
 

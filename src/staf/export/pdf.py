@@ -61,7 +61,7 @@ def render_pdf_html(
     layout: Layout,
 ) -> str:
     """The HTML document the PDF is rendered from."""
-    document = build_document(transcript, title=title, layout=layout)
+    document = build_document(transcript, layout=layout)
 
     return _environment.get_template('pdf.html').render(
         title=title,

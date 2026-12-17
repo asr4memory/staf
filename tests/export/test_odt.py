@@ -13,7 +13,7 @@ DC = '{http://purl.org/dc/elements/1.1/}'
 
 
 def package(transcript, layout='segments'):
-    odt = export_to_odt(transcript, title='Interview', layout=layout)
+    odt = export_to_odt(transcript, layout=layout)
     return zipfile.ZipFile(io.BytesIO(odt))
 
 
@@ -49,9 +49,8 @@ def test_the_package_is_an_opendocument_text(export_transcript):
     assert odt.read('mimetype') == b'application/vnd.oasis.opendocument.text'
 
 
-def test_segments_are_the_title_and_the_styled_paragraphs(export_transcript):
+def test_segments_are_the_styled_paragraphs(export_transcript):
     assert paragraphs(export_transcript, 'segments') == [
-        [(None, 'Interview')],
         [('bold', 'Alice:')],
         [('italic', '[00:00:00.000 --> 00:00:04.200]')],
         [(None, 'Hi, wie geht es dir?')],
@@ -65,17 +64,16 @@ def test_segments_are_the_title_and_the_styled_paragraphs(export_transcript):
 
 
 def test_the_turn_speaker_line_holds_name_and_start(export_transcript):
-    assert paragraphs(export_transcript, 'turns')[1] == [
+    assert paragraphs(export_transcript, 'turns')[0] == [
         ('bold', 'Alice:'),
         (None, ' '),
         ('italic', '[00:00:00]'),
     ]
 
 
-def test_the_metadata_holds_the_title_and_the_language(export_transcript):
+def test_the_metadata_holds_the_language(export_transcript):
     meta = ET.fromstring(package(export_transcript).read('meta.xml'))
 
-    assert meta.find(f'.//{DC}title').text == 'Interview'
     assert meta.find(f'.//{DC}language').text == 'de'
 
 
