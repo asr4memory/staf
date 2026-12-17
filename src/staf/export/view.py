@@ -33,7 +33,15 @@ class Redaction:
 
 @dataclass(frozen=True)
 class Pause:
-    duration: float
+    """The silence between two items: from the end of the earlier one to the
+    start of the later one."""
+
+    start: float
+    end: float
+
+    @property
+    def duration(self) -> float:
+        return self.end - self.start
 
 
 Item = Word | Redaction
@@ -67,9 +75,9 @@ def items_with_pauses(transcript: Transcript) -> list[list[Item | Pause]]:
         entries: list[Item | Pause] = []
         for item in items(segment):
             if previous is not None:
-                gap = item.start - previous.end
-                if gap >= PAUSE_THRESHOLD:
-                    entries.append(Pause(gap))
+                pause = Pause(previous.end, item.start)
+                if pause.duration >= PAUSE_THRESHOLD:
+                    entries.append(pause)
             entries.append(item)
             previous = item
         result.append(entries)

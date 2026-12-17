@@ -10,6 +10,13 @@
   QualCoder.
 - New export `export_to_tsv_words`: a tab-separated table with one row per word,
   its start and end time and its recognition score.
+- `export_to_tei` no longer takes `layout`. The words layout is now the function
+  `export_to_iso_tei`.
+- `export_to_iso_tei` can be imported into EXMARaLDA, FOLKER and OrthoNormal. It
+  also writes the linked entities and their mentions.
+- Both TEI exports write a `gap` element in place of redacted words instead of
+  the marker `[redacted]`.
+
 
 ## 0.2.2 – 2026-12-15
 
