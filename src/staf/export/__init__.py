@@ -5,8 +5,8 @@ formats are encoded as UTF-8, except RTF, which is ASCII. All arguments after
 the transcript are keyword-only.
 
 Every exporter except export_to_staf writes the marker [redacted] in place of
-redacted words, or (redacted) in export_to_qualcoder. A speaker appears by name,
-or by id when the name is empty.
+redacted words, or (redacted) in export_to_qualcoder; the TEI exports write a
+gap element instead. A speaker appears by name, or by id when the name is empty.
 
 The document exports (TXT, ODT, RTF and PDF) take one of three layouts:
 
@@ -30,7 +30,7 @@ from .qualcoder import export_to_qualcoder
 from .rtf import export_to_rtf
 from .srt import export_to_srt
 from .staf import export_to_staf
-from .tei import export_to_tei
+from .tei import export_to_iso_tei, export_to_tei
 from .txt import export_to_txt
 from .vtt import export_to_vtt, export_to_vtt_words
 from .whisperx import export_to_whisperx
@@ -38,6 +38,7 @@ from .whisperx import export_to_whisperx
 __all__ = [
     'export_to_csv',
     'export_to_entities',
+    'export_to_iso_tei',
     'export_to_maxqda',
     'export_to_ods',
     'export_to_odt',

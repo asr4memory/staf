@@ -81,7 +81,7 @@ def test_a_gap_at_the_threshold_is_a_pause():
     assert view.items_with_pauses(transcript) == [
         [
             view.Word('A', 'a', 0.0, 1.0),
-            view.Pause(2.0),
+            view.Pause(1.0, 3.0),
             view.Word('B', 'b', 3.0, 4.0),
         ]
     ]
@@ -95,7 +95,7 @@ def test_a_pause_between_segments_starts_the_later_segment():
 
     assert view.items_with_pauses(transcript) == [
         [view.Word('A', 'a', 0.0, 1.0)],
-        [view.Pause(3.0), view.Word('B', 'b', 4.0, 5.0)],
+        [view.Pause(1.0, 4.0), view.Word('B', 'b', 4.0, 5.0)],
     ]
 
 
@@ -120,7 +120,7 @@ def test_a_pause_after_a_redaction_is_measured_from_its_last_word():
     assert view.items_with_pauses(transcript) == [
         [
             view.Redaction('r1', 'a', 0.0, 2.0),
-            view.Pause(2.5),
+            view.Pause(2.0, 4.5),
             view.Word('C', 'c', 4.5, 5.0),
         ]
     ]
