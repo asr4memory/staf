@@ -333,6 +333,30 @@ def test_rejects_a_word_consisting_only_of_whitespace():
         parse_staf_content(content)
 
 
+@pytest.mark.parametrize('text', ['a\nb', 'a\rb', 'a\n'])
+def test_rejects_a_line_break_in_a_word(text):
+    content = valid_content()
+    content['segments'][0]['words'][0]['word'] = text
+    with pytest.raises(ValidationError):
+        parse_staf_content(content)
+
+
+@pytest.mark.parametrize('name', ['a\nb', 'a\rb', 'a\n'])
+def test_rejects_a_line_break_in_a_speaker_name(name):
+    content = valid_content()
+    content['speakers'][0]['name'] = name
+    with pytest.raises(ValidationError):
+        parse_staf_content(content)
+
+
+@pytest.mark.parametrize('name', ['a\nb', 'a\rb', 'a\n'])
+def test_rejects_a_line_break_in_an_entity_name(name):
+    content = content_with_entity()
+    content['entities']['ent_1']['name'] = name
+    with pytest.raises(ValidationError):
+        parse_staf_content(content)
+
+
 def test_accepts_boundary_word_scores():
     for score in (0.0, 1.0):
         content = valid_content()

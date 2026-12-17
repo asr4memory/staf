@@ -16,7 +16,7 @@
   also writes the linked entities and their mentions.
 - Both TEI exports write a `gap` element in place of redacted words instead of
   the marker `[redacted]`.
-
+- **Breaking:** line breaks in words, speaker names and entity names are rejected.
 
 ## 0.2.2 – 2026-12-15
 

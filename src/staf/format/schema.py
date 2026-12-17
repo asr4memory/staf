@@ -21,15 +21,16 @@ class Speaker(BaseModel):
     model_config = ConfigDict(extra='forbid')
 
     id: str = Field(min_length=1)
-    name: str
+    # No line breaks.
+    name: str = Field(pattern=r'^[^\r\n]*$')
     color: str = Field(pattern=r'^#[0-9a-fA-F]{6}$')
 
 
 class Entity(BaseModel):
     model_config = ConfigDict(extra='forbid')
 
-    # Requires one character that is not whitespace, as Word.word does.
-    name: str = Field(pattern=r'\S')
+    # Not blank and no line breaks, as Word.word.
+    name: str = Field(pattern=r'^[^\r\n]*\S[^\r\n]*$')
     # DATE is deliberately absent: a date has no identity, so no entity
     # carries that type and a DATE mention is never linked.
     type: Literal['PER', 'ORG', 'LOC']
@@ -75,9 +76,8 @@ class Word(BaseModel):
     id: str = Field(min_length=1)
     start: float = Field(ge=0)
     end: float = Field(ge=0)
-    # Pydantic matches the pattern anywhere in the value, so it requires one
-    # character that is not whitespace.
-    word: str = Field(pattern=r'\S')
+    # At least one character that is not whitespace, and no line breaks.
+    word: str = Field(pattern=r'^[^\r\n]*\S[^\r\n]*$')
     score: float = Field(ge=0, le=1)
     speakerId: str | None = None
     mentionId: str | None = None

@@ -49,7 +49,6 @@ def test_a_pause_is_marked_in_whole_seconds_at_its_position(export_content):
     ('name', 'expected'),
     [
         ('Alice [Mutter]', 'Alice (Mutter)'),
-        ('Alice\nMeier', 'Alice Meier'),
         ('  ', 's1'),
         ('A' * 70, 'A' * 63),
         ('A' * 62 + ' B', 'A' * 62),
